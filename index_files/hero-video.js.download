@@ -1,0 +1,200 @@
+// ##########################  youtube-api.js ###########################################################################
+
+
+//This code loads the IFrame Player API code asynchronously.
+document.addEventListener('DOMContentLoaded',()=>{
+    var tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+var firstScriptTag = document.getElementsByTagName('script')[0];
+firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+// Load Vimeo API
+var vimeoTag = document.createElement('script');
+vimeoTag.src = "https://player.vimeo.com/api/player.js";
+firstScriptTag.parentNode.insertBefore(vimeoTag, firstScriptTag);
+
+let ytVideoPlayer1, ytVideoPlayer2, ytVideoPlayer3, ytVideoPlayer4, ytVideoPlayer5;
+let vimeoPlayer1, vimeoPlayer2, vimeoPlayer3, vimeoPlayer4, vimeoPlayer5;
+ytVideoElm1 = document.querySelector('[hero-video-instance-id="1"] .yt-modal');
+ytVideoElm2 = document.querySelector('[hero-video-instance-id="2"] .yt-modal');
+ytVideoElm3 = document.querySelector('[hero-video-instance-id="3"] .yt-modal');
+ytVideoElm4 = document.querySelector('[hero-video-instance-id="4"] .yt-modal');
+ytVideoElm5 = document.querySelector('[hero-video-instance-id="5"] .yt-modal');
+
+if (ytVideoElm1) {
+    modalVideoYTVidID1 = ytVideoElm1.querySelector('.play-icon-container').getAttribute('data-video-id');
+    modalVideoID1 = 'hero-modal-1';
+    videoType1 = ytVideoElm1.getAttribute('data-video-type');
+}
+
+if (ytVideoElm2) {
+    modalVideoYTVidID2 = ytVideoElm2.querySelector('.play-icon-container').getAttribute('data-video-id');
+    modalVideoID2 = 'hero-modal-2';
+    videoType2 = ytVideoElm2.getAttribute('data-video-type');
+}
+
+if (ytVideoElm3) {
+    modalVideoYTVidID3 = ytVideoElm3.querySelector('.play-icon-container').getAttribute('data-video-id');
+    modalVideoID3 = 'hero-modal-3';
+    videoType3 = ytVideoElm3.getAttribute('data-video-type');
+}
+
+if (ytVideoElm4) {
+    modalVideoYTVidID4 = ytVideoElm4.querySelector('.play-icon-container').getAttribute('data-video-id');
+    modalVideoID4 = 'hero-modal-4';
+    videoType4 = ytVideoElm4.getAttribute('data-video-type');
+}
+
+if (ytVideoElm5) {
+    modalVideoYTVidID5 = ytVideoElm5.querySelector('.play-icon-container').getAttribute('data-video-id');
+    modalVideoID5 = 'hero-modal-5';
+    videoType5 = ytVideoElm5.getAttribute('data-video-type');
+}
+// storing player value in one variable
+let createdPlayer;
+let createdVimeoPlayer;
+
+// Dynamic Function to create player for each modal
+function onYouTubeIframeAPIReady(player, videoId) {
+    // checking if previous version of player exist -> If yes destroy.
+    if(createdPlayer){
+        createdPlayer.destroy();
+    }
+    return createdPlayer= new YT.Player(player, {
+        videoId: videoId,
+        playerVars: {
+            'playsinline': 1,
+            'autoplay':1
+        },
+        events: {
+            'onReady': (e) => e.target.playVideo()
+
+        }
+    });
+}
+
+// Vimeo Player initialization
+function initVimeoPlayer(player, videoId) {
+    // Check if iframe already exists and remove it
+    const playerContainer = document.getElementById(player);
+    if(playerContainer) {
+        const existingIframe = playerContainer.querySelector('iframe');
+        if(existingIframe) {
+            existingIframe.remove();
+        }
+    }
+    
+    // Create new iframe for Vimeo
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://player.vimeo.com/video/${videoId}?h=your_hash&autoplay=1&loop=1&autopause=0&muted=0`;
+    iframe.width = '100%';
+    iframe.height = '100%';
+    iframe.frameBorder = '0';
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+    iframe.allowFullscreen = true;
+    
+    document.getElementById(player).appendChild(iframe);
+    
+    if (window.Vimeo) {
+        createdVimeoPlayer = new Vimeo.Player(iframe);
+        createdVimeoPlayer.ready().then(() => {
+            createdVimeoPlayer.play();
+        });
+    }
+}
+
+// open Modal
+let youtubeModalVideoID = document.querySelectorAll(".hero-vid-btn");
+
+for (let modalVideoItem = 0; modalVideoItem < youtubeModalVideoID.length; modalVideoItem++) {
+
+    youtubeModalVideoID[modalVideoItem].addEventListener("click", function () {
+        // let ytIframeVideoModal, modalIntstanceID;
+
+        let modalIntstanceID = this.closest('.wp-block-aero-hero-video').getAttribute('hero-video-instance-id');
+        let modalElement = this.closest('.wp-block-aero-hero-video').querySelector('[hero-modal-instance-id="' + modalIntstanceID + '"]');
+        let videoType = modalElement.getAttribute('data-video-type');
+        
+        // Handle YouTube
+        if (videoType === 'youtube') {
+            //Calling the dynamic function
+            if (ytVideoElm1 && modalIntstanceID === "1") { onYouTubeIframeAPIReady(modalVideoID1, modalVideoYTVidID1); return }
+            if (ytVideoElm2 && modalIntstanceID === "2") { onYouTubeIframeAPIReady(modalVideoID2, modalVideoYTVidID2); return }
+            if (ytVideoElm3 && modalIntstanceID === "3") { onYouTubeIframeAPIReady(modalVideoID3, modalVideoYTVidID3); return }
+            if (ytVideoElm4 && modalIntstanceID === "4") { onYouTubeIframeAPIReady(modalVideoID4, modalVideoYTVidID4); return }
+            if (ytVideoElm5 && modalIntstanceID === "5") { onYouTubeIframeAPIReady(modalVideoID5, modalVideoYTVidID5); return }
+        }
+        
+        // Handle Vimeo
+        if (videoType === 'vimeo') {
+            let vimeoVideoId = modalElement.querySelector('.play-icon-container').getAttribute('data-video-id');
+            let vimeoModalId = `hero-modal-vimeo-${modalIntstanceID}`;
+            initVimeoPlayer(vimeoModalId, vimeoVideoId);
+        }
+
+    });
+
+}
+
+// Close Modal Script
+function heroVideoCloseModal(elm) {
+    let $this = elm
+    let closeModalID, modalIntstanceID;
+
+    if ($this.classList.contains('modal-close')) {
+        closeModalID = $this.closest('.modal');
+
+        if ($this.closest('.modal').classList.contains('yt-modal')) {
+            modalIntstanceID = $this.closest('.modal').getAttribute('hero-modal-instance-id');
+            let videoType = $this.closest('.modal').getAttribute('data-video-type');
+            
+            // Stop YouTube video
+            if (videoType === 'youtube' && createdPlayer) {
+                createdPlayer.stopVideo();
+            }
+            
+            // Stop Vimeo video
+            if (videoType === 'vimeo' && createdVimeoPlayer) {
+                createdVimeoPlayer.pause();
+            }
+        }
+    }
+    else if ($this.classList.contains('modal')) {
+        closeModalID = $this;
+
+        if ($this.classList.contains('yt-modal')) {
+            modalIntstanceID = $this.closest('.modal').getAttribute('hero-modal-instance-id');
+            let videoType = $this.getAttribute('data-video-type');
+            
+            // Stop YouTube video
+            if (videoType === 'youtube' && createdPlayer) {
+                createdPlayer.stopVideo();
+            }
+            
+            // Stop Vimeo video
+            if (videoType === 'vimeo' && createdVimeoPlayer) {
+                createdVimeoPlayer.pause();
+            }
+        }
+    }
+}
+
+
+// close modal when click on close icon
+let videoModalCloseClass = document.getElementsByClassName("modal-close");
+for (let modalcloseItem = 0; modalcloseItem < videoModalCloseClass.length; modalcloseItem++) {
+    videoModalCloseClass[modalcloseItem].addEventListener("click", function (event) {
+        heroVideoCloseModal(this);
+    });
+}
+
+// close modal when click outside of modal
+document.addEventListener("click", function (event) {
+    let videoModalClose = document.querySelectorAll('.modal');
+    for (let modalVideoClose = 0; modalVideoClose < videoModalClose.length; modalVideoClose++) {
+        if (event.target == videoModalClose[modalVideoClose]) {
+            heroVideoCloseModal(videoModalClose[modalVideoClose]);
+        }
+    }
+});
+});

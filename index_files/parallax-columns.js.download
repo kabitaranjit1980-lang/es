@@ -1,0 +1,140 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const tracks = Array.from(document.querySelectorAll('.wp-block-aero-parallax-columns .scroll-track'));
+
+  // -----------------------------
+  // TUNING (make it "faster")
+  // -----------------------------
+  const SCROLL_PER_CARD = 0.55;
+  const TOP_TRIGGER_VH = 0.50;
+
+  // -----------------------------
+  // LAST CARD HOLD tuning
+  // -----------------------------
+  const LAST_CARD_HOLD = 0.75;     // how much extra "time" the last card stays (in card-units)
+  const CONTENT_REVEAL_AT = 0.35;  // when to reveal content within a segment (0..1)
+
+  const trackData = tracks.map(track => ({
+    el: track,
+    cards: Array.from(track.querySelectorAll('.imageCard')),
+    lastImgIndex: -1,
+    lastContentIndex: -1,
+  }));
+
+  function isMobile() {
+    return window.innerWidth <= 1024;
+  }
+
+  function setTrackHeights() {
+    const mobile = isMobile();
+    const vh = window.innerHeight;
+
+    trackData.forEach(t => {
+      if (mobile) {
+        t.el.style.height = 'auto';
+        return;
+      }
+
+      const n = t.cards.length;
+      const dynamicHeight = vh * (1 + n * SCROLL_PER_CARD);
+      t.el.style.height = `${dynamicHeight}px`;
+    });
+  }
+
+  function setActiveUpTo(cards, activeIndex, className) {
+    for (let i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle(className, i <= activeIndex);
+    }
+  }
+
+  let ticking = false;
+
+  function updateScroll() {
+    ticking = false;
+
+    const mobile = isMobile();
+    const vh = window.innerHeight;
+
+    if (mobile) {
+      const triggerPoint = vh * 0.9;
+
+      trackData.forEach(t => {
+        t.cards.forEach(card => {
+          const rect = card.getBoundingClientRect();
+          const cardProgress = (triggerPoint - rect.top) / rect.height;
+
+          card.classList.toggle('img-active', cardProgress > 0.2);
+          card.classList.toggle('content-active', cardProgress > 0.5 && card.classList.contains('img-active'));
+        });
+      });
+
+      return;
+    }
+
+    const triggerPoint = vh * TOP_TRIGGER_VH;
+
+    trackData.forEach(t => {
+      const rect = t.el.getBoundingClientRect();
+      const trackHeight = t.el.offsetHeight;
+
+      if (rect.top > triggerPoint) {
+        if (t.lastImgIndex !== -1 || t.lastContentIndex !== -1) {
+          t.cards.forEach(card => card.classList.remove('img-active', 'content-active'));
+          t.lastImgIndex = -1;
+          t.lastContentIndex = -1;
+        }
+        return;
+      }
+
+      const scrolled = triggerPoint - rect.top;
+      const totalScrollableDistance = Math.max(1, trackHeight - vh);
+      const progress = Math.max(0, Math.min(1, scrolled / totalScrollableDistance));
+
+      const totalCards = t.cards.length;
+      if (totalCards === 0) return;
+
+      // ----- LAST CARD HOLD mapping -----
+      const effectiveCards = totalCards + LAST_CARD_HOLD;
+      const position = progress * effectiveCards; // 0..effectiveCards
+
+      let imgIndex = Math.floor(position);
+      imgIndex = Math.max(0, Math.min(totalCards - 1, imgIndex));
+
+      let within;
+      if (imgIndex === totalCards - 1 && position >= totalCards - 1) {
+        within = Math.min(1, position - (totalCards - 1));
+      } else {
+        within = position - imgIndex;
+      }
+
+      const contentIndex = (within >= CONTENT_REVEAL_AT) ? imgIndex : (imgIndex - 1);
+
+      if (imgIndex !== t.lastImgIndex) {
+        setActiveUpTo(t.cards, imgIndex, 'img-active');
+        t.lastImgIndex = imgIndex;
+      }
+      if (contentIndex !== t.lastContentIndex) {
+        setActiveUpTo(t.cards, contentIndex, 'content-active');
+        t.lastContentIndex = contentIndex;
+      }
+    });
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScroll);
+    }
+  }
+
+  window.addEventListener('load', () => {
+    setTrackHeights();
+    updateScroll();
+  });
+
+  window.addEventListener('resize', () => {
+    setTrackHeights();
+    updateScroll();
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+});

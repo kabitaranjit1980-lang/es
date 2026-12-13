@@ -1,0 +1,711 @@
+/*
+Custom JS file for handling mailchimp related functionalities
+*/
+
+(function ($) {
+	Drupal.behaviors.ge_mailchimp = {
+		attach: function (context, settings) {
+			$("a.atcb-item-link").attr('href', function (i, a) {
+				var evtlink = decodeURIComponent(a);
+				var sysTzone = drupalSettings.ge_mailchimp_subscription.ge_mailchimp.timezone;
+				var etzone = $('.ir-events__field-event-timezone .field__item').html();
+
+				if (etzone != null) {
+					evtlink = evtlink.replace("e[0][timezone]=" + sysTzone, "e[0][timezone]=" + etzone);
+				}
+
+				//evtlink = encodeURIComponent(evtlink);		 
+				return evtlink;
+			});
+			if ($('#webform-submission-ge-technical-careers-issues-add-form').length > 0) {
+				$('#edit-please-select-whether-or-not-you-work-for-ge-nonge', context).click(function () {
+					var url = 'https://gecorp6.custhelp.com/app/GE/careers_guide';
+					window.open(url, '_blank');
+				});
+			}
+
+			//this code auto loads the modal after some time
+			if (window.location.pathname.includes('t901')) { 
+				if ($('#exampleModal').length) {
+					setTimeout(function () {
+						var dialogShown = localStorage.getItem('t901_dialogShown');
+						if (!dialogShown) {
+							$("body").addClass("modal-open");
+							$('.modal-backdrop-mailchimp').css('display', 'block');
+							$('.modal-backdrop-mailchimp-gebrief').css('display', 'block');
+							$('#exampleModal').fadeIn("slow");
+						}
+						localStorage.setItem('t901_dialogShown', 1);
+					}, 1000);
+				}
+			} else { 
+				if ($('#exampleModal').length) {
+					setTimeout(function () {
+						var dialogShown = localStorage.getItem('dialogShown');
+						if (!dialogShown) {
+							$("body").addClass("modal-open");
+							$('.modal-backdrop-mailchimp').css('display', 'block');
+							$('.modal-backdrop-mailchimp-gebrief').css('display', 'block');
+							$('#exampleModal').fadeIn("slow");
+						}
+						localStorage.setItem('dialogShown', 1);
+					}, 10000);
+				}
+			}
+
+			$("#exampleModal .close").click(function () {
+				$("body").removeClass("modal-open");
+				$('.modal-backdrop-mailchimp').css('display', 'none');
+				$('.modal-backdrop-mailchimp-gebrief').css('display', 'none');
+				$("#exampleModal").fadeOut();
+				$('#gexa100-form').css("display", 'block');
+				$('#mailchimp_subscribe').css("visibility", 'inherit');
+				$('#mailchimp_subscribe_brief').css("visibility", 'inherit');
+				$('#subscribed-success').css("display", 'none');
+				$("#ge-mail-message").css("display", "none");
+			});
+
+
+			/* GE Voices subscription event */
+			$("#mailchimp_subscribe_two", context).click(function (e) {
+				//console.log('mailchimp_subscribe_two');
+				$("#ge-mailchimp-fname").css('border', 'none');
+				$("#ge-mailchimp-lname").css('border', 'none');
+				$("#ge-mailchimp-email-two").css('border', 'none');
+				$("#ge-mailchimp-zip").css('border', 'none');
+				$("#ge-mailchimp-postal").css('border', 'none');
+				$(".modal-step.ge").css('border', 'node');
+				$("#ge-employees-sso").css('border', 'none');
+				$("#ge-mail-message-two .alert-dismissible").removeClass('alert-danger');
+				$("#ge-mail-message-two .alert-dismissible .response-msg").html('');
+				if ($('#ge-mailchimp-fname').val() == '') {
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").html('Please enter First Name.');
+					$("#ge-mailchimp-fname").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-lname').val() == '') {
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").html('Please enter Last Name.');
+					$("#ge-mailchimp-lname").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-email-two').val() == '' && (isEmail($('#ge-mailchimp-email-two').val()) == true)) {
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").html('Please enter a valid Email Address.');
+					$("#ge-mailchimp-email-two").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-postal').val() == '' && $('#ge-mailchimp-zip').val() == '') {
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").html('Please enter either a valid ZIP code or Non US postal code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+					$("#ge-mailchimp-postal").css('border', '1px solid red');
+				}	
+				else if ($('#ge-mailchimp-zip').val() != '' && (isNaN(($('#ge-mailchimp-zip').val())) ) && $('#ge-mailchimp-postal').val() == '') {					
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").html('Please enter a valid ZIP code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-postal').val() != '' && $('#ge-mailchimp-zip').val() != '') {
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").html('Please enter either a valid ZIP code or Non US postal code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+					$("#ge-mailchimp-postal").css('border', '1px solid red');
+				}	
+				else if ($("input[name='employees_rd']:checked").val() == undefined && $("input[name='retirees_rd']:checked").val() == undefined && $("input[name='suppliers_rd']:checked").val() == undefined && $("input[name='supporters_rd']:checked").val() == undefined) {
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").html('Please select a role.');
+					$(".modal-step.ge").css('border', '1px solid red');
+				}
+				else if ($("input[name='employees_rd']:checked").val() != undefined && $('#ge-employees-sso').val() == '') {
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").html('Please enter SSO.');
+					$("#ge-employees-sso").css('border', '1px solid red');
+				}
+				else {
+					$mail = $('#ge-mailchimp-email-two').val();
+					submailchimptwo($mail);
+				}
+
+			});
+			/* GE Voices subscription event End */
+			
+			/** union form **/
+			
+		  // Hide initial elements
+		  $("#ge-mail-message, .energybrief, .voicessubscribe, .irsubscribe, .energyoptions, .briefoptions").hide();
+		  $(".ge-subcription-option #responsemsg").hide();
+  
+		  // Parameter-based access of subscription form
+		  if (window.location.href.includes("/globalsubscription")) {
+			const svars = {};
+			const hashes = window.location.href.slice(window.location.href.indexOf('?') + 1).split('&');
+  
+			hashes.forEach(hash => {
+			  const [key, value] = hash.split('=');
+			  svars[key] = value;
+			});
+  
+			if (svars['lists']) {
+			  const subopts = svars['lists'].split(',');
+			  subopts.forEach(opt => {
+				$(`.${opt}`).show().find('input').prop('checked', true);
+			  });
+			}
+  
+			if (svars['source']) $('.gssource').val(svars['source']);
+			if (svars['tags']) $('.tags').val(svars['tags']);
+		  }
+  
+		  // Global subscription events
+		  function getUrlParameter(name) {
+			const urlParams = new URLSearchParams(window.location.search);
+			return urlParams.get(name);
+		  }
+
+		   // Get the "source" parameter from the URL
+		   const sourceParam = getUrlParameter('source');
+
+		   // If the "source" parameter exists, set it as the value of the hidden input
+		   if (sourceParam) {
+			$('.gssource').val(sourceParam);
+		  }
+		  const toggleVisibility = (selector, condition) => $(selector).toggle(condition);
+  
+		  $('#reports_sub, #ir_sub, #voices_sub').on('click', function () {
+			const isChecked = ['reports_sub', 'ir_sub', 'voices_sub'].some(id => $(`input[name=${id}]`).is(':checked'));
+			toggleVisibility('.glsubscribe .emailsubscribe, .glsubscribe .subscribe-submission', isChecked);
+		  });
+  
+		  $('#voices_sub').on('click', function () {
+			toggleVisibility('.voicessubscribe', $('input[name=voices_sub]').is(':checked'));
+		  });
+  
+		  $('#ir_sub').on('click', function () {
+			toggleVisibility('.irsubscribe', $('input[name=ir_sub]').is(':checked'));
+		  });
+  
+		  $('#geenergy_sub').on('click', function () {
+			toggleVisibility('.energyoptions', $('input[name=geenergy_sub]').is(':checked'));
+		  });
+  
+		  $('#reports_sub').on('click', function () {
+			toggleVisibility('.briefoptions', $('input[name=reports_sub]').is(':checked'));
+		  });
+  
+		  // Global subscription validations/actions
+		  $("#global_mcsubscribe", context).click(function (event) {
+			event.preventDefault();
+  
+			const pageRegion = $('#global-mailchimp-region').val() || '';
+			const isIndiaForm = $('#global-mailchimp-india-sub').length > 0;
+			const isWalesRegion = (pageRegion || '').toLowerCase().includes('wales');
+			const emailField = $('#global-mailchimp-emailid');
+			const fnameField = $('#global-mailchimp-fname');
+			const lnameField = $('#global-mailchimp-lname');
+			const zipField = $('#global-mailchimp-zip');
+			const postalField = $('#global-mailchimp-postal');
+			const messageBox = $("#global-subs-message");
+
+			const resetBorders = () => {
+			  emailField.add(fnameField).add(lnameField).add(zipField).add(postalField).css('border', 'none');
+			};
+
+			const showError = (field, message) => {
+			  messageBox.show().find('.alert-dismissible').addClass('alert-danger').find('.response-msg').html(message);
+			  field.css('border', '1px solid red').focus();
+			};
+
+			resetBorders();
+			messageBox.hide().find('.alert-dismissible').removeClass('alert-danger').find('.response-msg').html('');
+			if (!fnameField.val()) {
+				showError(fnameField, 'Please enter First Name.');
+			} else if (!lnameField.val()) {
+				showError(lnameField, 'Please enter Last Name.');
+			} else if (!emailField.val() || !isEmail(emailField.val())) {
+				showError(emailField, 'Please enter a valid Email Address.');
+			} else if (!isIndiaForm && isWalesRegion && !postalField.val()) {
+				showError(postalField, 'Please enter a valid postal code for Wales.');
+			} else if (!isIndiaForm && zipField.val() && postalField.val()) {
+				showError(zipField, 'Please enter either a ZIP code or Non US postal code.');
+			} else if (!isIndiaForm && !zipField.val() && !postalField.val()) {
+				showError(zipField, 'Please enter either a ZIP code or Non US postal code.');
+			} else if (!isIndiaForm && (zipField.val() && !isValidZip(zipField.val())) && !postalField.val()) {
+				showError(zipField, 'Please enter either a ZIP code or Non US postal code.');
+			} else {
+				globalmcsub(emailField.val(), true);
+			}
+		  });
+  
+		  // Helper functions
+		  function isEmail(email) {
+			const regex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9]{2,4}$/;
+			return regex.test(email);
+		  }
+		  function globalmcsub(mailid, aerospace) {
+			const basePath = drupalSettings.ge_mailchimp_subscription.ge_mailchimp.frontpath;
+			const pageRegion = $('#global-mailchimp-region').val() || '';
+			const indiaCheckboxChecked = $('#global-mailchimp-india-sub').length > 0 && $('#global-mailchimp-india-sub').is(':checked');
+			const data = {
+			  email: mailid,
+			  fname: $('#global-mailchimp-fname').val(),
+			  lname: $('#global-mailchimp-lname').val(),
+			  zip: $('#global-mailchimp-zip').val(),
+			  postal: $('#global-mailchimp-postal').val(),
+			  source: $('.gssource').val() || '',
+			  tags: $('.tags').val() || '',
+			  aerospace,
+			  version: $('.version').val(),
+			  region: pageRegion,
+			  subscribe_to_india: indiaCheckboxChecked,
+			};
+  
+			$.post(basePath + 'ge-mailchimp-subscribe', data, function (response) {
+				const parsedResponse = typeof response === 'string' ? (() => {
+					try {
+						return JSON.parse(response);
+					} catch (e) {
+						return { message: response };
+					}
+				})() : response;
+				const responseMessage = parsedResponse && parsedResponse.message ? parsedResponse.message : response;
+				const whitePaperLink = parsedResponse && parsedResponse.white_paper_link ? parsedResponse.white_paper_link : '';
+				const success = responseMessage === "Thank you for signing up!";
+				const messageBox = $("#global-subs-message");
+			
+			  if (!pageRegion) {
+				messageBox.show().find('.alert-dismissible').toggleClass('alert-success', success).toggleClass('alert-danger', !success);
+				messageBox.find('.response-msg').text(success ? 'Thank you for Signing up!' : 'Email address already exists in one of the accounts');
+			  } else {
+				messageBox.show().find('.alert-dismissible').addClass('alert-success').removeClass('alert-danger');
+				if (whitePaperLink || pageRegion === 'india_white_paper') {
+					// Thank you for your interest. Download "Powering Progress: GE Aerospace’s Economic Impact in India
+					messageBox.find('.response-msg').html('Thank you for your interest.' + ' <a href="' + whitePaperLink + '" target="_blank" rel="noopener">Download "Powering Progress: GE Aerospace’s Economic Impact in India"</a>');
+				} else {
+					messageBox.find('.response-msg').text('You are now subscribed to receive updates on GE Aerospace ' + pageRegion);
+				}
+				$('#global-mailchimp-emailid, #global-mailchimp-fname, #global-mailchimp-lname, #global-mailchimp-zip, #global-mailchimp-postal').val('');
+			  }
+  
+			  if (success) {
+				$('#global-mailchimp-emailid, #global-mailchimp-fname, #global-mailchimp-lname, #global-mailchimp-zip, #global-mailchimp-postal').val('');
+				$('#global-mailchimp-india-sub').prop('checked', false);
+			  }
+			});
+		  }
+			/** union form end **/
+
+			/** country form **/
+
+			/** country form end **/
+
+			/* XA 100 subscription event  */
+			$("#mailchimp_subscribe", context).off('click').on('click', function () {
+				//console.log('xa100form subscribe clicked 2');
+				if(!window.page){
+					window.page = 'xa100'
+				}
+				$("#ge-mailchimp-fname").css('border', 'none');
+				$("#ge-mailchimp-lname").css('border', 'none');
+				$("#ge-mailchimp-email").css('border', 'none');
+				$("#ge-mailchimp-zip").css('border', 'none');
+				$("#ge-mailchimp-postal").css('border', 'none');
+				$("#ge-mailchimp-military-status").css('border', 'none');
+				$(".modal-step.ge").css('border', 'node');
+				$("#ge-mail-message .alert-dismissible").removeClass('alert-danger');
+				$("#ge-mail-message .alert-dismissible .response-msg").html('');
+				if ($('#ge-mailchimp-fname').val() == '') {
+					//console.log(window.page);
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter First Name.');
+					$("#ge-mailchimp-fname").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-lname').val() == '') {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter Last Name.');
+					$("#ge-mailchimp-lname").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-email').val() == '') {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter a valid Email Address.');
+					$("#ge-mailchimp-email").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-zip').val() == '' && $('#ge-mailchimp-postal').val() == '') {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter either a valid ZIP code or Non US postal code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+					$("#ge-mailchimp-postal").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-zip').val() != '' && (isNaN(($('#ge-mailchimp-zip').val())) || $('#ge-mailchimp-zip').val().length !== 5) && $('#ge-mailchimp-postal').val() == '') {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter a valid ZIP code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-zip').val() != '' && $('#ge-mailchimp-postal').val() != '') {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter either a valid ZIP code or Non US postal code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+					$("#ge-mailchimp-postal").css('border', '1px solid red');
+				}
+				else if ($('#ge-mailchimp-military-status').val() == null) {
+				  	$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please select Military Status.');	
+				  	$("#ge-mailchimp-military-status").css('border','1px solid red');
+				}
+				else {
+					submailchimp();
+				}
+			});
+			/* XA 100 subscription event ends  */
+
+			/* IR subscription event  */
+			$(".misc-leader-form-section #mailchimp_subscribe", context).click(function () {
+				var emailField = $('#ge-mailchimp-email').val();
+				var zipcode = $('#ge-mailchimp-zip').val();
+				var regex = /^\d{5}$/;
+				$("#ge-mailchimp-email").css('border', 'none');
+				$("#ge-mailchimp-fname").css('border', 'none');
+				$("#ge-mailchimp-lname").css('border', 'none');
+				$("#ge-mailchimp-zip").css('border', 'none');
+				$("#ge-mailchimp-postal").css('border', 'none');
+				$("#ge-aviation").css('border', 'none');
+				$("#ge-healthcare").css('border', 'none');
+				$("#ge-energy").css('border', 'none');
+				$("#ge-mail-message .alert-dismissible").removeClass('alert-danger');
+				$("#ge-mail-message .alert-dismissible .response-msg").html('');
+				if ($('#ge-mailchimp-fname').val() == '') {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter First Name.');
+					$("#ge-mailchimp-fname").css('border', '1px solid red');
+					$("#ge-mailchimp-fname").focus();
+				}
+				else if ($('#ge-mailchimp-lname').val() == '') {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter last Name.');
+					$("#ge-mailchimp-lname").css('border', '1px solid red');
+					$("#ge-mailchimp-lname").focus();
+				}
+				else if ($('#ge-mailchimp-zip').val() == '' && $('#ge-mailchimp-postal').val() == '') {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter either a valid ZIP code or Non US postal code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+					$("#ge-mailchimp-postal").css('border', '1px solid red');
+					$("#ge-mailchimp-zip").focus();
+				}
+				else if ($('#ge-mailchimp-email').val() == '' || (isEmail($('#ge-mailchimp-email').val()) == false)) {
+					//clear the email field message
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter a valid Email Address.');
+					$("#ge-mailchimp-email").css('border', '1px solid red');
+					$("#ge-mailchimp-email").focus();
+				}
+				else if ($('#ge-mailchimp-zip').val() && $('#ge-mailchimp-postal').val()) {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter either a valid ZIP code or Non US postal code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+					$("#ge-mailchimp-postal").css('border', '1px solid red');
+					$("#ge-mailchimp-zip").focus();
+				}
+				else if ($('#ge-mailchimp-zip').val() != '' && (!regex.test(zipcode))) {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").html('Please enter valid ZIP code.');
+					$("#ge-mailchimp-zip").css('border', '1px solid red');
+					$("#ge-mailchimp-zip").focus();
+				}
+				else {
+					//console.log("call irsubscribe_mail");
+					irsubscribe_mail();
+				}
+			});
+			/* IR subscription event End  */
+
+			/* Footer Singup*/
+			$(".footer-signup-btn", context).click(function () {
+				validateEmail();
+			});
+			
+			$('.footer-email-input').keydown(function(event) {
+				if (event.keyCode === 13) { // Check if the key pressed is "Enter"
+					event.preventDefault(); // Prevent the default form submission behavior
+					validateEmail();
+				}
+			});
+			
+			function validateEmail() {
+				var emailField = $('.footer-email-input').val();
+				if (emailField == '') {
+					displayAlert('An error occured, make sure you have filled all the required fields.');
+				} else if (isEmail(emailField)) {
+					footerscribe_mail();
+				} else {
+					displayAlert('An error occured, make sure you have filled all the required fields.');
+				}
+			}
+			
+			function displayAlert(message) {
+				$(".alert-dismissible").remove();
+				$(".footer-email-block").after("<div class='alert-dismissible'></div>");
+				var $alert = $(".alert-dismissible");
+				$alert.css("display", "block");
+				$alert.addClass('alert-danger');
+			$alert.text(message);
+			}
+			/* Footer Singup End */
+			
+			/* Footer Subscription function */
+			function footerscribe_mail() {
+				var basePath = drupalSettings.ge_mailchimp_subscription.ge_mailchimp.frontpath;
+				aviation = true;
+
+				$.ajax({
+					cache: false,
+					type: 'POST',
+					data: {
+						email: $('.footer-email-input').val(),
+						MMERGE8: aviation,
+						version: "four",
+					},
+					url: basePath + 'ge-mailchimp-subscribe',
+					success: function (response, status) {
+						if (status === 'success') {
+							displaySucess('Thank you for subscribing. Check your inbox or spam folder now to confirm your subscription.');
+							$('.footer-email-input').val('');
+						}
+					}
+				});
+			}
+
+			function displaySucess(message) {
+				$(".alert-dismissible").remove();
+				$(".footer-email-block").after("<div class='alert-dismissible'></div>");
+				var $alert = $(".alert-dismissible");
+				$alert.css("display", "block");
+				$alert.addClass('alert-success');
+			$alert.text(message);
+			}
+			/* Footer Subscription function Emd */
+
+			/* IR subscription function  */
+			function irsubscribe_mail() {
+				var basePath = drupalSettings.ge_mailchimp_subscription.ge_mailchimp.frontpath;
+				//console.log('inside irsubscribe_mail');
+				if ($('input[name=MMERGE8]').is(':checked')) {
+					aviation = true;
+				} else {
+					aviation = true;
+				}
+				$.ajax({
+					cache: false,
+					type: 'POST',
+					data: {
+						email: $('#ge-mailchimp-email').val(),
+						fname: $('#ge-mailchimp-fname').val(),
+						lname: $('#ge-mailchimp-lname').val(),
+						zip: $('#ge-mailchimp-zip').val(),
+						postal: $('#ge-mailchimp-postal').val(),
+						MMERGE8: aviation,
+						version: "three",
+					},
+					url: basePath + 'ge-mailchimp-subscribe',
+					success: function (response, status) {
+						//console.log(response);
+						//console.log('inside success');
+						var msgbox = document.getElementById("ge-mail-message");
+						//msgbox.innerHTML = response;
+						if (status === 'success') {
+							$("#ge-mail-message").show();
+							$("#ge-mail-message .alert-dismissible").removeClass('alert-danger');
+							$("#ge-mail-message .alert-dismissible").addClass('alert-success');
+							if ($('.alert-dismissible').length) {
+								//console.log(response + '~ ge-mail-message');
+								$("#ge-mail-message .alert-dismissible .response-msg").text(response);
+							}
+							var stringReponse = response.includes("Thanks for your subscription");
+							$("#ge-mailchimp-fname").val('');
+							$("#ge-mailchimp-lname").val('');
+							$("#ge-mailchimp-email").val('');
+							$("#ge-mailchimp-zip").val('');
+							$("#ge-mailchimp-postal").val('');
+							$("#ge-aviation").val('');
+							$("#ge-healthcare").val('');
+							$("#ge-energy").val('');
+							$("#ge-mailchimp-email").focus();
+
+						}
+					}
+				});
+			}
+			/* XA 100 subscription function  */
+			function submailchimp() {
+				//console.log('submailchimp');
+				var basePath = drupalSettings.ge_mailchimp_subscription.ge_mailchimp.frontpath;
+				if ($('#ge-mailchimp-email').val() && (isEmail($('#ge-mailchimp-email').val()) == true)) {
+					console.log(window.page);
+					$.ajax({
+						cache: false,
+						type: 'POST',
+						data: {
+							email: $('#ge-mailchimp-email').val(),
+							fname: $('#ge-mailchimp-fname').val(),
+							lname: $('#ge-mailchimp-lname').val(),
+							zip: $('#ge-mailchimp-zip').val(),
+							postal: $('#ge-mailchimp-postal').val(),
+							MMERGE6: window.page,
+							militarystatus: $('#ge-mailchimp-military-status').val(),
+							version: "one",
+						},
+						url: basePath + 'ge-mailchimp-subscribe',
+						success: function (response, status) {
+							$("#ge-mail-message").show();
+							$("#ge-mail-message .alert-dismissible").removeClass('alert-danger');
+							$("#ge-mail-message .alert-dismissible").addClass('alert-success');
+							if ($('.alert-dismissible').length) {
+								if (response == "" && response != "Connection failed") {
+									$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+									$("#ge-mail-message .alert-dismissible .response-msg").text('Email address already exist.');
+								}
+								else if (response == "Thank you for signing up!") {
+									$("#ge-mailchimp-email").css('border', 'none');
+									$("#ge-mailchimp-email").val('');
+									$("#ge-mailchimp-fname").val('');
+									$("#ge-mailchimp-lname").val('');
+									$("#ge-mailchimp-zip").val('');
+									$("#ge-mailchimp-postal").val('');
+									$("#ge-mailchimp-military-status").val('');
+									$('#gexa100-form').css("display", 'none');
+									$('#mailchimp_subscribe').css("visibility", 'hidden');
+									$('#subscribed-success').css("display", 'block');
+								}
+								else {
+									$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+									$("#ge-mail-message .alert-dismissible .response-msg").text(response);
+								}
+							}
+						}
+					});
+				} else {
+					$("#ge-mail-message").css("display", "block");
+					$("#ge-mail-message .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message .alert-dismissible .response-msg").text('Please enter a valid Email ID');
+					$("#ge-mailchimp-email").css('border', '1px solid red');
+				}
+			}
+
+			/* GE Voices subscription function  */
+			function submailchimptwo($mail) {
+				var basePath = drupalSettings.ge_mailchimp_subscription.ge_mailchimp.frontpath;
+				var employeesRd = $("input[name='employees_rd']:checked").val();
+				var retireesRd = $("input[name='retirees_rd']:checked").val();
+				var suppliersRd = $("input[name='suppliers_rd']:checked").val();
+				var supportersRd = $("input[name='supporters_rd']:checked").val();
+				if ($('#ge-mailchimp-email-two').val() && (isEmail($('#ge-mailchimp-email-two').val()) == true)) {
+					if (employeesRd == 'one') {
+						var empVar = "true";
+					}
+					if (suppliersRd == 'two') {
+						var suplrVar = "true";
+					}
+					if (retireesRd == 'three') {
+						var retVar = "true";
+					}
+					if (supportersRd == 'four') {
+						var supprtVar = "true";
+					}
+					$.ajax({
+						cache: false,
+						type: 'POST',
+						data: {
+							email: $('#ge-mailchimp-email-two').val(),
+							fname: $('#ge-mailchimp-fname').val(),
+							lname: $('#ge-mailchimp-lname').val(),
+							zip: $('#ge-mailchimp-zip').val(),
+							postal: $('#ge-mailchimp-postal').val(),
+							employees: empVar,
+							retirees: retVar,
+							suppliers: suplrVar,
+							supporters: supprtVar,
+							sso: $('#ge-employees-sso').val(),
+							version: "two",
+						},
+						url: basePath + 'ge-mailchimp-subscribe',
+						success: function (response, status) {
+							$("#ge-mail-message-two").show();
+							$("#ge-mail-message-two .alert-dismissible").removeClass('alert-danger');
+							$("#ge-mail-message-two .alert-dismissible").addClass('alert-success');
+							if ($('.alert-dismissible').length) {
+								if (response == "" && response != "Connection failed") {
+									$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+								    $("#ge-mail-message-two .alert-dismissible .response-msg").text('Email address already exist.');
+								}
+								else if (response == "Thank you for signing up!") {
+									$("#ge-mailchimp-email-two").css('border', 'none');
+									$("#ge-mailchimp-email-two").val('');
+									$("#ge-mailchimp-fname").val('');
+									$("#ge-mailchimp-lname").val('');
+									$("#ge-mailchimp-zip").val('');
+									$("#ge-mailchimp-postal").val('');
+									$("#ge-employees-sso").val('');
+									$("#ge-employees").prop("checked", false);
+									$("#ge-suppliers").prop("checked", false);
+									$("#ge-retirees").prop("checked", false);
+									$("#ge-supporters").prop("checked", false);
+									$('#gevoices-form').css("display", 'none');
+									$('#mailchimp_subscribe_two').css("visibility", 'hidden');
+									$('#subscribed-success').css("display", 'block');
+								}
+								else {
+									$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+								    $("#ge-mail-message-two .alert-dismissible .response-msg").text(response);
+								}
+							}
+						}
+					});
+				} else {
+					$("#ge-mail-message-two").css("display", "block");
+					$("#ge-mail-message-two .alert-dismissible").addClass('alert-danger');
+					$("#ge-mail-message-two .alert-dismissible .response-msg").text('Please enter a valid Email ID');
+					$("#ge-mailchimp-email-two").css('border', '1px solid red');
+				}
+			}
+			/* GE Voices subscription function ends  */
+
+			function isEmail(email) {
+				var regex = /^([a-zA-Z0-9_.+-])+\@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+				return regex.test(email);
+			}
+
+			/* validate zip code */
+			function isValidZip(zip) {
+				// Check if the ZIP code is a five-digit string
+				const zipRegex = /^\d{5}$/;
+				if (!zipRegex.test(zip)) {
+					return false; // Invalid if not a five-digit string
+				}
+			
+				// Convert ZIP code to a number and check the range
+				const zipNumber = parseInt(zip, 10);
+				return zipNumber >= 501 && zipNumber <= 99950; // Valid if within range
+			}
+		}
+	};
+
+})(jQuery);

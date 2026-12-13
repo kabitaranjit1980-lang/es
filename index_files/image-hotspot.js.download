@@ -1,0 +1,352 @@
+document.addEventListener("DOMContentLoaded", () => {
+
+
+// Place your frontend scripts here
+
+/*
+  If you use frontend scripts, please uncomment the
+  corresponding line on "webpack.config.js"
+ */
+
+  class AeroHotspotSlide {
+    constructor(el) {
+      this.el = el;
+      this.slides = this.el.querySelectorAll(".aero-slider-btn");
+      this.hotspotSlides = this.el.querySelectorAll('.wp-block-aero-image-hotspot-slide');
+  
+      // get the index no for active element
+      this.getNodeindex = elm => [...elm.parentNode.children].indexOf(elm)
+  
+      this.navigate();
+    }
+  
+  
+  
+    navigate() {
+  
+      for (let i = 0; i < this.slides.length; ++i) {
+        let slideno = this.slides[i];
+        this.slide(slideno);
+      }
+    }
+  
+  
+  
+    slide(element) {
+      let self = this;
+      element.addEventListener("click", function (e) {
+        e.preventDefault();
+        let PerentContainer = this.closest('.aero-hotspot-slide-section');
+        let activeBtn = this.getAttribute('data-view-btn');
+        
+
+  
+        PerentContainer.querySelector('.hotspot-slide-container .active-slide').classList.remove('active-slide');
+      
+        PerentContainer.querySelector('[data-view=' + activeBtn + ']').classList.add('active-slide');
+  
+        let activeSlide = PerentContainer.querySelector('.wp-block-aero-image-hotspot-slide.active-slide');
+        // const getNodeindex = elm => [...elm.parentNode.children].indexOf(elm)
+        let ActiveSlideIndex = self.getNodeindex(activeSlide);
+  
+        self.slideBtnAnimate(PerentContainer);
+  
+      }, false);
+    }
+  
+    slideBtnAnimate(parentElem) {
+    const sliderContainers = document.querySelectorAll(".aero-slider-btn-container");
+    sliderContainers.forEach((container) => {
+      const sliderBtns = container.querySelectorAll(".aero-slider-btn");
+      const longSlide = container.querySelector(".long-slider");
+      sliderBtns[0].classList.remove("bttn-active");
+      sliderBtns[1].classList.add("bttn-active");
+      longSlide.style.transform = "translateX(50%)";
+        sliderBtns.forEach((button, index) => {
+            button.addEventListener("click", () => {
+                sliderBtns.forEach((btn) => btn.classList.remove("bttn-active"));
+
+                button.classList.add("bttn-active");
+
+                if (index === 0) {
+                    longSlide.style.transform = "translateX(0%)";
+                } else {
+                    longSlide.style.transform = "translateX(50%)";
+                }
+            });
+            });
+            });
+
+
+    }
+  
+  
+  }
+  
+  // function call
+  
+  const hotspotDataModules = [...document.querySelectorAll('[data-module="aero-hotspot-slide"]')];
+  
+  hotspotDataModules.forEach((element) => {
+    element.dataset.module.split(" ").forEach(function () {
+      new AeroHotspotSlide(element);
+    });
+  });
+  
+  
+  const sliderContainers = document.querySelectorAll(".wp-block-aero-image-hotspot-slide");
+
+ 
+
+    sliderContainers.forEach((container, containerIndex) => {
+        const dotBtns = container.querySelectorAll(".hotspot-dot-button");
+        const bigdotBtns = container.querySelectorAll(".hotspot-bigdot-button");
+        const hpopup = container.querySelectorAll(".hotspot-popup");
+        const xpopup = container.querySelectorAll(".close-btn");
+        const videoTriggers = container.querySelectorAll('.hotspot-video-trigger');
+        const videoModal = container.querySelector('.aero-modal.yt-modal');
+        const videoModalCloseBtn = videoModal ? videoModal.querySelector('.modal-close') : null;
+        const videoModalPlayer = videoModal ? videoModal.querySelector('.modal-video-id') : null;
+
+        if (videoModal) {
+          // Keep modal at document level so Bootstrap backdrop and modal share the same stacking context.
+          if (videoModal.parentElement !== document.body) {
+            document.body.appendChild(videoModal);
+          }
+
+          const modalId = videoModal.id || `yt-modal-${containerIndex + 1}`;
+          videoModal.id = modalId;
+
+          videoTriggers.forEach((trigger) => {
+            trigger.setAttribute('data-bs-target', `#${modalId}`);
+          });
+        }
+
+        const clearVideoModalPlayer = () => {
+          if (!videoModalPlayer) {
+            return;
+          }
+
+          while (videoModalPlayer.firstChild) {
+            videoModalPlayer.removeChild(videoModalPlayer.firstChild);
+          }
+        };
+
+        const sliderBtns = document.querySelectorAll('.aero-slider-btn');
+
+        const closeVideoModal = () => {
+          if (!videoModal) {
+            return;
+          }
+
+          clearVideoModalPlayer();
+          sliderBtns.forEach((btn) => { btn.style.zIndex = '1'; });
+        };
+
+        const openVideoModal = (videoType, videoSrc) => {
+          if (!videoModal || !videoModalPlayer || !videoType || !videoSrc || videoType === 'none') {
+            return;
+          }
+
+          clearVideoModalPlayer();
+
+          if (videoType === 'html5') {
+            const video = document.createElement('video');
+            video.setAttribute('width', '100%');
+            video.setAttribute('height', '100%');
+            video.setAttribute('controls', '');
+            video.setAttribute('autoplay', '');
+            video.setAttribute('playsinline', '');
+            video.style.width = '100%';
+            video.style.height = '100%';
+            video.style.display = 'block';
+            video.muted = false;
+            video.defaultMuted = false;
+            video.volume = 1;
+
+            const source = document.createElement('source');
+            source.setAttribute('src', videoSrc);
+            video.appendChild(source);
+            videoModalPlayer.appendChild(video);
+            video.play().catch(() => {});
+          } else {
+            let iframeSrc = videoSrc;
+
+            if (videoType === 'youtube') {
+              try {
+                const parsedUrl = new URL(iframeSrc);
+                parsedUrl.searchParams.set('autoplay', '1');
+                parsedUrl.searchParams.set('mute', '0');
+                parsedUrl.searchParams.set('enablejsapi', '1');
+                parsedUrl.searchParams.set('playsinline', '1');
+                iframeSrc = parsedUrl.toString();
+              } catch (error) {
+                const separator = iframeSrc.includes('?') ? '&' : '?';
+                iframeSrc = `${iframeSrc}${separator}autoplay=1&mute=0&enablejsapi=1&playsinline=1`;
+              }
+            }
+
+            if (videoType === 'vimeo') {
+              try {
+                const parsedUrl = new URL(iframeSrc);
+                parsedUrl.searchParams.set('autoplay', '1');
+                parsedUrl.searchParams.set('muted', '0');
+                parsedUrl.searchParams.set('playsinline', '1');
+                iframeSrc = parsedUrl.toString();
+              } catch (error) {
+                const separator = iframeSrc.includes('?') ? '&' : '?';
+                iframeSrc = `${iframeSrc}${separator}autoplay=1&muted=0&playsinline=1`;
+              }
+            }
+
+            const iframe = document.createElement('iframe');
+            iframe.setAttribute('width', '100%');
+            iframe.setAttribute('height', '100%');
+            iframe.setAttribute('src', iframeSrc);
+            iframe.setAttribute('title', videoType === 'youtube' ? 'YouTube video player' : 'Embedded video player');
+            iframe.setAttribute('frameborder', '0');
+            iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+            iframe.setAttribute('allowfullscreen', '');
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            iframe.style.display = 'block';
+            videoModalPlayer.appendChild(iframe);
+
+            if (videoType === 'youtube') {
+              iframe.addEventListener('load', () => {
+                const commands = [
+                  { event: 'command', func: 'unMute', args: [] },
+                  { event: 'command', func: 'setVolume', args: [100] },
+                  { event: 'command', func: 'playVideo', args: [] },
+                ];
+
+                commands.forEach((command) => {
+                  if (iframe.contentWindow) {
+                    iframe.contentWindow.postMessage(JSON.stringify(command), '*');
+                  }
+                });
+              });
+            }
+          }
+
+          sliderBtns.forEach((btn) => { btn.style.zIndex = '0'; });
+        };
+
+        if (videoModalCloseBtn) {
+          videoModalCloseBtn.addEventListener('click', closeVideoModal);
+        }
+
+        if (videoModal) {
+          videoModal.addEventListener('keydown', (keyboardEvent) => {
+            if (keyboardEvent.key === 'Escape') {
+              closeVideoModal();
+            }
+          });
+
+          videoModal.addEventListener('show.bs.modal', () => {
+            sliderBtns.forEach((btn) => { btn.style.zIndex = '0'; });
+          });
+
+          videoModal.addEventListener('hidden.bs.modal', () => {
+            closeVideoModal();
+          });
+        }
+
+        videoTriggers.forEach((trigger) => {
+          const handleVideoTrigger = (event) => {
+            const configuredVideoType = trigger.getAttribute('data-video-type') || '';
+            const configuredVideoSrc = trigger.getAttribute('data-video-src') || '';
+
+            if (configuredVideoType && configuredVideoSrc) {
+              openVideoModal(configuredVideoType, configuredVideoSrc);
+            }
+          };
+
+          trigger.addEventListener('click', handleVideoTrigger);
+          trigger.addEventListener('keydown', (keyboardEvent) => {
+            if (keyboardEvent.key === 'Enter' || keyboardEvent.key === ' ') {
+              handleVideoTrigger(keyboardEvent);
+            }
+          });
+        });
+
+        const firstdotBtns = dotBtns[0];
+        if (firstdotBtns) {
+          firstdotBtns.classList.add("hotspot-active-dot");
+        }
+        if (hpopup[0]) {
+          hpopup[0].classList.add("mhpopup");
+        }
+
+
+        dotBtns.forEach((button, index) => {
+            button.addEventListener("click", (event) => {
+              event.preventDefault();
+                hpopup.forEach(li => li.classList.remove("mhpopup"));
+                dotBtns.forEach((btn) => btn.classList.remove("hotspot-active-dot"));
+                hpopup.forEach(li => li.classList.remove("active-hotspot-slide"));
+                bigdotBtns.forEach(a => a.classList.remove("active"));
+                button.classList.add("hotspot-active-dot");
+                const correspondingItembig = bigdotBtns[index];
+                const correspondingPopup = hpopup[index];
+                 if (correspondingPopup) {
+                    correspondingPopup.classList.add('active-hotspot-slide');
+                    xpopup[index].addEventListener("click", () => {
+                    correspondingPopup.classList.remove('active-hotspot-slide');
+                    bigdotBtns.forEach(a => a.classList.remove("active"));
+                    dotBtns[0].classList.remove("hotspot-active-dot");
+                    hpopup[0].classList.add("mhpopup");
+                    });
+                  }
+                  if (correspondingItembig) {
+                    correspondingItembig.classList.add('active');
+                    const currentLeftValue = parseInt(correspondingItembig.parentElement.style.left);
+                    if (currentLeftValue < 50) {
+                            correspondingPopup.style.marginLeft = "-0.25rem";
+                        }
+                  }
+                 
+                  
+            });
+        });
+
+        bigdotBtns.forEach((button, index) => {
+          button.addEventListener('click', (event) => {
+            event.preventDefault();
+            hpopup.forEach(li => li.classList.remove("mhpopup"));
+            dotBtns.forEach(a => a.classList.remove("hotspot-active-dot"));
+            bigdotBtns.forEach(a => a.classList.remove("active"));
+            hpopup.forEach(li => li.classList.remove("active-hotspot-slide"));
+            
+            const correspondingItem = dotBtns[index];
+            const correspondingItembig = bigdotBtns[index];
+            const correspondingPopup = hpopup[index];
+
+            if (correspondingItem) {
+              correspondingItem.classList.add('hotspot-active-dot');
+            } 
+            if (correspondingPopup) {
+              correspondingPopup.classList.add('active-hotspot-slide');
+              xpopup[index].addEventListener("click", () => {
+                    correspondingPopup.classList.remove('active-hotspot-slide');
+                    bigdotBtns.forEach(a => a.classList.remove("active"));
+                    dotBtns.forEach(a => a.classList.remove("hotspot-active-dot"));
+                    dotBtns[0].classList.add("hotspot-active-dot");
+                    hpopup[0].classList.add("mhpopup");
+                });
+            }
+            if (correspondingItembig) {
+              correspondingItembig.classList.add('active')
+            const currentLeftValue = parseInt(correspondingItembig.parentElement.style.left);
+            if (currentLeftValue < 50) {
+                    correspondingPopup.style.marginLeft = "-0.25rem";
+                }
+            }
+             
+             
+          });
+        });
+
+    });
+
+});

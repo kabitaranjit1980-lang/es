@@ -1,0 +1,70 @@
+// Place your frontend scripts here
+
+let leadershipGrid = document.querySelectorAll(".wp-block-aero-leadership-grid");
+
+if (leadershipGrid.length) {
+  leadershipGrid.forEach((elem) => {
+    let readBio = false;
+    let bioCardPage = 1;
+    let secId = elem.getAttribute('id');
+    let currentId = document.getElementById(`${secId}`);
+    let loadMoreButton = currentId.querySelector('.load-more');
+    let bioInfo = currentId.querySelectorAll('.bio-info');
+
+    bioInfo.forEach((bio) => {
+      bio.addEventListener('click', function (el) {
+        if (this.classList.contains('btn-plus-icon')) {
+          readBio = true;
+        }
+        let bioContainer = this.previousElementSibling;
+        closeAllBio(bioInfo);
+        if (readBio) {
+          bioContainer.style.height = bioContainer.scrollHeight + "px";
+          this.classList.remove('btn-plus-icon');
+          this.classList.add('btn-minus-icon');
+        } else {
+          bioContainer.style.height = null;
+          this.classList.remove('btn-minus-icon');
+          this.classList.add('btn-plus-icon');
+        }
+        readBio = false;
+      });
+    });
+
+    function closeAllBio(bioInfos) {
+      for (var bioInf = 0; bioInf < bioInfos.length; bioInf++) {
+        bioInfos[bioInf].previousElementSibling.style.height = null;
+        bioInfos[bioInf].classList.remove('btn-minus-icon');
+        bioInfos[bioInf].classList.add('btn-plus-icon');
+      }
+    }
+
+    let bioCardsShow = (currentBioCardPage) => {
+      let bioCards = currentId.querySelectorAll('.wp-block-aero-leadership-grid-card');
+      let loadMoreContainer = currentId.querySelector('.load-more-container');
+      let bioCardLimit = bioCards.length;
+      // let bioCardIncrease = 1;
+            // for load more button
+      let dataItem = document.querySelector('.wp-block-aero-leadership-grid');
+      let bioCardIncrease = parseInt(dataItem.dataset.num);
+      let bioCardCount = Math.ceil(bioCardLimit / bioCardIncrease);
+      bioCardPage = currentBioCardPage;
+      let loadMoreButtonHandle = () => {
+        if (bioCardCount === bioCardPage) {
+          loadMoreContainer.classList.add("disabled");
+        }
+      }
+      loadMoreButtonHandle();
+      let cardEndRange =
+        currentBioCardPage * bioCardIncrease > bioCardLimit ? bioCardLimit : currentBioCardPage * bioCardIncrease;
+      let currentCards = currentId.querySelectorAll(`.wp-block-aero-leadership-grid-card:nth-child(-n+${cardEndRange})`);
+      currentCards.forEach((showCard) => {
+        showCard.style.display = "flex";
+      })
+    };
+    bioCardsShow(bioCardPage);
+    loadMoreButton.addEventListener("click", () => {
+      bioCardsShow(bioCardPage + 1);
+    });
+  })
+}

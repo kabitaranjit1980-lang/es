@@ -1,0 +1,51 @@
+// Function to equalize heights and add margin to new rows
+function layoutItems() {
+    const boxes = document.querySelectorAll(".wp-block-aero-statistics-all-width .stat-header");
+    if (!boxes.length) return; // Do nothing if no boxes are found
+
+    // 1. Reset styles so we can measure everything correctly
+    boxes.forEach(box => {
+        box.style.height = "auto";
+        box.style.marginTop = ""; // Reset margin top
+    });
+
+    // 2. Group boxes by their vertical position (by row)
+    const rows = {};
+    boxes.forEach(box => {
+        const topPos = box.getBoundingClientRect().top;
+        if (!rows[topPos]) {
+            rows[topPos] = [];
+        }
+        rows[topPos].push(box);
+    });
+
+    // 3. Get the vertical positions and sort them to know which row comes first
+    const sortedRowTops = Object.keys(rows).sort((a, b) => a - b);
+
+    // 4. Iterate over each row to apply heights and margins
+    sortedRowTops.forEach((top, index) => {
+        const currentRow = rows[top];
+        let maxHeight = 0;
+
+        // --- Apply margin-top to every row EXCEPT the first one ---
+        if (index > 0) {
+            currentRow.forEach(box => {
+                box.style.marginTop = "3rem";
+            });
+        }
+
+        // --- Find the tallest box in the current row (same as before) ---
+        currentRow.forEach(box => {
+            if (box.scrollHeight > maxHeight) {
+                maxHeight = box.scrollHeight;
+            }
+        });
+
+        // --- Apply the tallest height to all boxes in this row (same as before) ---
+        currentRow.forEach(box => {
+            box.style.height = `${maxHeight}px`;
+        });
+    });
+}
+window.addEventListener("load", layoutItems);
+window.addEventListener("resize", layoutItems);

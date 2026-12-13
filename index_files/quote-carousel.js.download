@@ -1,0 +1,48 @@
+// import $ from 'jquery';
+// // Import Slick
+// import 'slick-carousel/slick/slick.min';
+
+document.addEventListener('DOMContentLoaded', () => {
+    (() => {
+        let totalCarousel = document.querySelectorAll('.wp-block-aero-quote-carousel');
+
+        if (totalCarousel) {
+            totalCarousel.forEach(carousel => {
+                let quoteNumber = carousel.querySelector("#quote-number");
+
+                jQuery(carousel.querySelector('.slider-for-quote')).on('init reInit afterChange', (event, slick, currentSlide, nextSlide) => {
+                    var i = (currentSlide ? currentSlide : 0) + 1;
+                    quoteNumber.innerText = (i + '/' + slick.slideCount);
+                });
+
+                jQuery(carousel.querySelector('.slider-for-quote')).slick({
+                    infinite: false,
+                    autoplay: false,
+                });
+
+                jQuery(carousel.querySelector('.prev-btn')).on("click", () => {
+                    jQuery(carousel.querySelector('.slider-for-quote')).slick("slickPrev");
+                });
+
+                jQuery(carousel.querySelector('.next-btn')).on("click", () => {
+                    jQuery(carousel.querySelector('.slider-for-quote')).slick("slickNext");
+                });
+
+                jQuery(carousel.querySelector('.prev-btn')).addClass("ctrl-disabled");
+
+                jQuery(carousel.querySelector('.slider-for-quote')).on("afterChange", () => {
+                    if (jQuery(carousel.querySelector('.slick-prev')).hasClass("slick-disabled")) {
+                        jQuery(carousel.querySelector('.prev-btn')).addClass("ctrl-disabled");
+                    } else {
+                        jQuery(carousel.querySelector('.prev-btn')).removeClass("ctrl-disabled");
+                    }
+                    if (jQuery(carousel.querySelector('.slick-next')).hasClass("slick-disabled")) {
+                        jQuery(carousel.querySelector('.next-btn')).addClass("ctrl-disabled");
+                    } else {
+                        jQuery(carousel.querySelector('.next-btn')).removeClass("ctrl-disabled");
+                    }
+                });
+            });
+        }
+    })();
+});

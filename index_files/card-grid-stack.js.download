@@ -1,0 +1,214 @@
+const ALL_TAB_VALUE = '__all__';
+const CARD_GRID_STACK_SELECTOR = '.wp-block-aero-card-grid-stack';
+let shellSequence = 0;
+
+function toSafeIdPart(value) {
+  const normalizedValue = String(value || '').trim().replace(/[^A-Za-z0-9_-]+/g, '-');
+
+  return normalizedValue || 'tab';
+}
+
+function getShellScopeId(shell) {
+  const existingScopeId = String(shell.getAttribute('data-cgs-shell-id') || '').trim();
+
+  if (existingScopeId) {
+    return existingScopeId;
+  }
+
+  shellSequence += 1;
+  const scopeId = `cgs-shell-${shellSequence}`;
+  shell.setAttribute('data-cgs-shell-id', scopeId);
+
+  return scopeId;
+}
+
+function scopeShellRadios(shell, radios) {
+  const shellScopeId = getShellScopeId(shell);
+  const groupName = `cgs-tabs-${shellScopeId}`;
+  const usedInputIds = new Set();
+
+  radios.forEach((radio, index) => {
+    const valuePart = toSafeIdPart(radio.value || index + 1);
+    let scopedInputId = `${groupName}-${valuePart}`;
+
+    if (usedInputIds.has(scopedInputId)) {
+      scopedInputId = `${scopedInputId}-${index + 1}`;
+    }
+
+    usedInputIds.add(scopedInputId);
+
+    radio.name = groupName;
+    radio.id = scopedInputId;
+
+    const relatedLabel = radio.nextElementSibling;
+
+    if (relatedLabel && relatedLabel.tagName === 'LABEL') {
+      relatedLabel.htmlFor = scopedInputId;
+    }
+  });
+}
+
+function getNodeList(root, selector) {
+  if (!root || typeof root.querySelectorAll !== 'function') {
+    return [];
+  }
+
+  return Array.from(root.querySelectorAll(selector));
+}
+
+function hasCardGridStack(root = document) {
+  if (!root || typeof root.querySelector !== 'function') {
+    return false;
+  }
+
+  return Boolean(root.querySelector(CARD_GRID_STACK_SELECTOR));
+}
+
+function toggleCardsByTab(shell) {
+  const radios = getNodeList(shell, '.cgs-tab-radio');
+  const selects = getNodeList(shell, '.cgs-tabs-select');
+  const cards = getNodeList(
+    shell,
+    '.card-grid-container .cgs-tab-card, .card-grid-container .wp-block-aero-cards'
+  );
+
+  if (!radios.length || !cards.length) {
+    return;
+  }
+
+  const checkedRadio = radios.find((radio) => radio.checked) || radios[0];
+
+  if (checkedRadio && !checkedRadio.checked) {
+    checkedRadio.checked = true;
+  }
+
+  const activeTabId = String((checkedRadio && checkedRadio.value) || '').trim();
+
+  selects.forEach((select) => {
+    if (select.value !== activeTabId) {
+      select.value = activeTabId;
+    }
+  });
+
+  cards.forEach((card) => {
+    if (activeTabId === ALL_TAB_VALUE) {
+      card.style.display = '';
+      return;
+    }
+
+    const cardTabId = String(card.getAttribute('data-tab-id') || '').trim();
+    card.style.display = cardTabId === activeTabId ? '' : 'none';
+  });
+}
+
+function bindTabShell(shell) {
+  const radios = getNodeList(shell, '.cgs-tab-radio');
+  const selects = getNodeList(shell, '.cgs-tabs-select');
+
+  if (!radios.length) {
+    return;
+  }
+
+  scopeShellRadios(shell, radios);
+
+  radios.forEach((radio) => {
+    if (radio.dataset.cgsTabsBound === 'true') {
+      return;
+    }
+
+    radio.dataset.cgsTabsBound = 'true';
+    radio.addEventListener('change', () => {
+      toggleCardsByTab(shell);
+    });
+  });
+
+  selects.forEach((select) => {
+    if (select.dataset.cgsTabsBound === 'true') {
+      return;
+    }
+
+    select.dataset.cgsTabsBound = 'true';
+    select.addEventListener('change', () => {
+      const selectedTabId = String(select.value || '').trim();
+      const matchingRadio = radios.find(
+        (radio) => String(radio.value || '').trim() === selectedTabId
+      );
+
+      if (matchingRadio) {
+        matchingRadio.checked = true;
+      }
+
+      toggleCardsByTab(shell);
+    });
+  });
+
+  toggleCardsByTab(shell);
+}
+
+function initCardGridStackTabs(root = document) {
+  const shells = getNodeList(root, `${CARD_GRID_STACK_SELECTOR} .cgs-tabs-shell`);
+
+  shells.forEach((shell) => {
+    bindTabShell(shell);
+  });
+}
+
+let initQueued = false;
+
+function scheduleInit() {
+  if (!hasCardGridStack(document)) {
+    return;
+  }
+
+  if (initQueued) {
+    return;
+  }
+
+  initQueued = true;
+
+  window.requestAnimationFrame(() => {
+    initQueued = false;
+    initCardGridStackTabs();
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', scheduleInit);
+} else {
+  scheduleInit();
+}
+
+if (typeof MutationObserver !== 'undefined' && document.body) {
+  const observer = new MutationObserver((mutations) => {
+    const shouldRefresh = mutations.some((mutation) => {
+      return Array.from(mutation.addedNodes).some((node) => {
+        if (!node || node.nodeType !== 1) {
+          return false;
+        }
+
+        if (
+          node.matches(
+            `${CARD_GRID_STACK_SELECTOR}, .cgs-tabs-shell, .cgs-tab-radio, .cgs-tab-card, .cgs-tabs-select`
+          )
+        ) {
+          return true;
+        }
+
+        return Boolean(
+          node.querySelector(
+            `${CARD_GRID_STACK_SELECTOR}, .cgs-tabs-shell, .cgs-tab-radio, .cgs-tab-card, .cgs-tabs-select`
+          )
+        );
+      });
+    });
+
+    if (shouldRefresh) {
+      scheduleInit();
+    }
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
+}

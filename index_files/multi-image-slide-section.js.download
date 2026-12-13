@@ -1,0 +1,31 @@
+document.addEventListener("DOMContentLoaded", () => {
+    const sliderContainers = document.querySelectorAll(".wp-block-aero-multi-image-slide-section");
+    if (sliderContainers) {
+        sliderContainers.forEach((container) => {
+            const sliderBtns = container.querySelectorAll(".slider-btn");
+            const longSlide = container.querySelector(".long-slider");
+            const img1 = container.querySelector(".img-slide1");
+            const img2 = container.querySelector(".img-slide2");
+
+            sliderBtns[0].classList.add("bttn-active");
+
+            sliderBtns.forEach((button, index) => {
+                button.addEventListener("click", () => {
+                    sliderBtns.forEach((btn) => btn.classList.remove("bttn-active"));
+
+                    button.classList.add("bttn-active");
+
+                    if (index === 0) {
+                        longSlide.style.transform = "translateX(0%)";
+                        img1.classList.replace("dnone", "dblock");
+                        img2.classList.replace("dblock", "dnone");
+                    } else {
+                        longSlide.style.transform = "translateX(50%)";
+                        img2.classList.replace("dnone", "dblock");
+                        img1.classList.replace("dblock", "dnone");
+                    }
+                });
+            });
+        });
+    }
+});

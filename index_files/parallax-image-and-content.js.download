@@ -1,0 +1,28 @@
+// Get all parallax components
+const parallaxComponents = document.querySelectorAll('.wp-block-aero-parallax-image-and-content');
+if (parallaxComponents) {
+    document.addEventListener('scroll', function (e) {
+        // Loop through each parallax component
+        parallaxComponents.forEach((paraWrap) => {
+            const paraImg = paraWrap.querySelector('.parallex-image');
+            const paraContent = paraWrap.querySelector('.parallex-content-wrapper');
+            const paraHeight = paraImg.offsetHeight;
+            const imgHeight = parseFloat(paraHeight);
+            paraContent.style.minHeight = `${imgHeight / 16}rem`;
+
+            if (paraImg && paraContent) {
+                if (paraImg.getBoundingClientRect().top < 0) {
+                    paraImg.classList.add('parallex-fixed');
+                }
+
+                if (paraContent.getBoundingClientRect().top < 0) {
+                    paraImg.classList.remove('parallex-fixed');
+                }
+
+                if (paraWrap.getBoundingClientRect().top > 0) {
+                    paraImg.classList.remove('parallex-fixed');
+                }
+            }
+        });
+    });
+}

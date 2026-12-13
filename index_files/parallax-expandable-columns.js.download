@@ -1,0 +1,82 @@
+/*
+  If you use frontend scripts, please uncomment the
+  corresponding line on "webpack.config.js"
+ */
+//import gsap from 'gsap';
+//import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const sections = gsap.utils.toArray(".wp-block-aero-parallax-expandable-columns");
+
+if (sections.length) {
+  sections.forEach((section) => {
+    const accordions = gsap
+      .utils
+      .toArray(section.querySelectorAll(".wp-block-aero-exp-card"))
+      .filter((card) => !!card.querySelector(".region"));
+
+    const regions = accordions.map((card) => card.querySelector(".region"));
+
+    if (!accordions.length || !regions.length) {
+      return;
+    }
+
+    let activeIndex = -1;
+
+    gsap.set(regions, { display: "none", height: 0, autoAlpha: 0, overflow: "hidden" });
+
+    const showRegion = (index) => {
+      if (index === activeIndex) return;
+
+      const prev = activeIndex >= 0 ? regions[activeIndex] : null;
+      const next = regions[index];
+
+      if (!next) return;
+
+      accordions.forEach((el, i) => el.classList.toggle("is-active", i === index));
+
+      if (prev) {
+        gsap.to(prev, {
+          height: 0,
+          autoAlpha: 0,
+          duration: 0.3,
+          ease: "power2.out",
+          onComplete: () => gsap.set(prev, { display: "none" })
+        });
+      }
+
+      gsap.set(next, { display: "block" });
+      gsap.fromTo(
+        next,
+        { height: 0, autoAlpha: 0 },
+        { height: "auto", autoAlpha: 1, duration: 0.45, ease: "power2.out" }
+      );
+
+      activeIndex = index;
+    };
+
+    ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: () => {
+        const isMobile = window.innerWidth <= 1023;
+        const viewportUnit = isMobile ? 0.9 : 0.65;
+        return "+=" + Math.round(window.innerHeight * accordions.length * viewportUnit);
+      },
+      scrub: 0.3,
+      pin: true,
+      onUpdate: (self) => {
+        const raw = Math.floor(self.progress * accordions.length);
+        const index = Math.min(accordions.length - 1, raw);
+        showRegion(index);
+      }
+    });
+
+    showRegion(0);
+  });
+
+  window.addEventListener("resize", () => {
+    ScrollTrigger.refresh();
+  });
+}

@@ -1,0 +1,76 @@
+(function ($, Drupal) {
+  "use strict";
+
+  function formatDisplayDate(dateString) {
+    var date = new Date(dateString + "T00:00:00");
+    if (isNaN(date.getTime())) {
+      return "";
+    }
+
+    return date.toLocaleString("en-US", { month: "short" }) + " " + date.getDate() + ", " + date.getFullYear();
+  }
+
+  function getTodayIsoDate() {
+    var today = new Date();
+    var month = String(today.getMonth() + 1).padStart(2, "0");
+    var day = String(today.getDate()).padStart(2, "0");
+    return today.getFullYear() + "-" + month + "-" + day;
+  }
+
+  function initIncidentDatepicker($input) {
+    if (!$input.length || $input.data("incident-datepicker-initialized")) {
+      return;
+    }
+
+    $input.data("incident-datepicker-initialized", true);
+    $input.prop("type", "text");
+    $input.attr({
+      pattern: "^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2},\\s*\\d{4}$",
+      placeholder: "e.g., Jan 01, 2026",
+    });
+
+    var $container = $input.parent();
+    if (!$container.hasClass("incident-date-wrap")) {
+      $input.wrap('<div class="incident-date-wrap"></div>');
+      $container = $input.parent();
+    }
+
+    var $trigger = $('<button type="button" class="incident-datepicker-trigger" aria-label="Select incident date"><span aria-hidden="true"></span></button>');
+    var $native = $('<input type="date" class="incident-datepicker-native" aria-label="Select incident date" />');
+    $native.attr("max", getTodayIsoDate());
+    $input.after($native, $trigger);
+
+    $native.on("change", function () {
+      var formattedDate = formatDisplayDate($native.val());
+      if (formattedDate) {
+        $input.val(formattedDate).trigger("change");
+      }
+    });
+
+    function openNativePicker() {
+      var nativeElement = $native.get(0);
+      if (typeof nativeElement.showPicker === "function") {
+        nativeElement.showPicker();
+      }
+      else {
+        nativeElement.focus();
+        nativeElement.click();
+      }
+    }
+
+    $input.on("click", openNativePicker);
+    $trigger.on("click", function (event) {
+      event.preventDefault();
+      openNativePicker();
+    });
+  }
+
+  Drupal.behaviors.incidentDatepicker = {
+    attach: function (context) {
+      var selector = 'input.incident-datepicker, input[name="initial_date_of_incident"], input[data-drupal-selector="edit-initial-date-of-incident"]';
+      $(context).find(selector).addBack(selector).each(function () {
+        initIncidentDatepicker($(this));
+      });
+    },
+  };
+})(jQuery, Drupal);

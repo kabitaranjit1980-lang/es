@@ -1,0 +1,90 @@
+// import $ from 'jquery';
+// // Import Slick
+// import 'slick-carousel/slick/slick.min';
+
+(function ($) {
+    let totalCarousel = document.querySelectorAll('.wp-block-aero-card-carousel');
+    if (totalCarousel) {
+        for (let i = 0; i < totalCarousel.length; i++) {
+            let instanceID = totalCarousel[i].getAttribute('instance-id');
+            $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .slider-for`).slick({
+                slidesToShow: 2.4,
+                slidesToScroll: 1,
+                arrows: true,
+                infinite: false,
+                autoplay: false,
+                variableWidth: true,
+                swipeToSlide: true,
+                responsive: [{
+                    breakpoint: 1200,
+                    settings: {
+                        slidesToShow: 3.2,
+                        slidesToScroll: 1,
+                    },
+                },
+                {
+                    breakpoint: 768,
+                    settings: {
+                        slidesToShow: 1.2,
+                        slidesToScroll: 1,
+                    },
+                },
+
+                ],
+            });
+            $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .prev-btn`).on("click", function () {
+                $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .slider-for`).slick("slickPrev");
+            });
+
+            $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .next-btn`).on("click", function () {
+                $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .slider-for`).slick("slickNext");
+            });
+            $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .prev-btn`).addClass("ctrl-disabled");
+            $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .slider-for`).on("afterChange", function () {
+                if ($(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .slick-prev`).hasClass("slick-disabled")) {
+                    $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .prev-btn`).addClass("ctrl-disabled");
+                } else {
+                    $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .prev-btn`).removeClass("ctrl-disabled");
+                }
+                if ($(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .slick-next`).hasClass("slick-disabled")) {
+                    $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .next-btn`).addClass("ctrl-disabled");
+                } else {
+                    $(`.wp-block-aero-card-carousel[instance-id='${instanceID}'] .next-btn`).removeClass("ctrl-disabled");
+                }
+            });
+        }
+    }
+
+    // video card modal popup script
+    function isAllowedVideoUrl(url) {
+        try {
+            var parsedUrl = new URL(url, window.location.href);
+            return parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:";
+        } catch (error) {
+            return false;
+        }
+    }
+
+    // Gets the video src from the data-src on each button
+    var $cardVideoSrc;
+    $(".wp-block-aero-card-carousel .watch-btn").click(function () {
+        var cardVideoSrc = $(this).data("src");
+        $cardVideoSrc = isAllowedVideoUrl(cardVideoSrc) ? cardVideoSrc : "";
+    });
+    // console.log($cardVideoSrc);
+    // when the modal is opened autoplay it
+    $(".wp-block-aero-card-carousel .video-card").on("shown.bs.modal", function (e) {
+        // set the video src to autoplay and not to show related video. Youtube related video is like a box of chocolates... you never know what you're gonna get
+        if ($cardVideoSrc) {
+            $(".wp-block-aero-card-carousel .video-card iframe").attr(
+                "src",
+                $cardVideoSrc + "?autoplay=1&amp;modestbranding=1&amp;showinfo=0"
+            );
+        }
+    });
+    // stop playing the youtube video when I close the modal
+    $(".wp-block-aero-card-carousel .video-card").on("hide.bs.modal", function (e) {
+        // a poor man's stop video
+        $(".wp-block-aero-card-carousel .video-card iframe").attr("src", "");
+    });
+})(jQuery);

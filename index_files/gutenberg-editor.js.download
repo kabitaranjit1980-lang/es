@@ -1,0 +1,35 @@
+(function ($) {
+
+  $(document).ajaxSend(function(event, request, settings) {
+    if ( settings.url == "/editor/media/dialog?types=image" ) {
+      $(".page-content.gutenberg-full-editor .overlay").fadeIn(300);　
+    }
+  });
+
+  $(document).ajaxComplete(function (event, request, settings) {
+    if ( settings.url == "/editor/media/dialog?types=image" ) {
+      $(".page-content.gutenberg-full-editor .overlay").fadeOut(300);
+    }
+
+    // add close modal icon
+    const mediaLibrary = document.querySelector("div.ui-dialog.ui-widget.ui-widget-content.ui-dialog-buttons");
+    if (mediaLibrary) {
+      let button = document.querySelector('div.ui-dialog.ui-widget.ui-widget-content.ui-dialog-buttons button.ui-dialog-titlebar-close');
+      button.classList.add("ui-button", "ui-corner-all", "ui-widget", "ui-button-icon-only");
+      button.setAttribute('title', 'Close');
+      button.innerHTML = '<span class="ui-button-icon ui-icon ui-icon-closethick"></span><span class="ui-button-icon-space"> </span>Close';
+    }
+  });
+
+})(jQuery);
+
+
+document.addEventListener("click", function(e){
+  var elements = document.querySelectorAll('button[aria-label="Font size"] + ul[role="listbox"] > li[role="option"]');
+  elements.forEach(function(element) {
+    if (element.innerText === "Default") {
+      element.classList.add("hidden");
+      return;
+    };
+  });
+}, false);

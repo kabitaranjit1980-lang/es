@@ -1,0 +1,55 @@
+class aeroAccordion {
+  constructor(el) {
+    this.el = el;
+    this.accordionElm = this.el.querySelectorAll('.wp-block-aero-accordion-item .accordion-header-block')
+
+    this.accordions();
+  }
+
+  accordions() {
+    for (let i = 0; i < this.accordionElm.length; ++i) {
+      let accordionElmNo = this.accordionElm[i];
+      this.accordionItem(accordionElmNo);
+    }
+  }
+
+  accordionItem(element) {
+    element.addEventListener("click", function (event) {
+      event.preventDefault();
+
+      let PerentContainerElem = this.closest('.wp-block-aero-accordion');
+      let accordionItemContainerElem = this.closest('.wp-block-aero-accordion-item');
+      let PerentBlockElem = PerentContainerElem.querySelectorAll('.wp-block-aero-accordion-item');
+
+      if (accordionItemContainerElem.classList.contains('open')) {
+        accordionItemContainerElem.classList.remove('open');
+        accordionItemContainerElem.classList.add('close');
+      }
+      else {
+        for (let aelm = 0; aelm < PerentBlockElem.length; ++aelm) {
+          PerentBlockElem[aelm].classList.add('close');
+          if (PerentBlockElem[aelm].classList.contains('open')) {
+            PerentBlockElem[aelm].classList.remove('open');
+          }
+        }
+
+        if (accordionItemContainerElem.classList.contains('close')) {
+          accordionItemContainerElem.classList.add('open');
+          accordionItemContainerElem.classList.remove('close');
+        }
+      }
+
+    }, false);
+  }
+
+}
+
+
+// funtion call
+const accordionDataModules = [...document.querySelectorAll('[data-module="aero-accordion"]')];
+
+accordionDataModules.forEach((element) => {
+  element.dataset.module.split(" ").forEach(function () {
+    new aeroAccordion(element);
+  });
+});

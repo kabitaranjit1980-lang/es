@@ -1,0 +1,65 @@
+/******/ (function() { // webpackBootstrap
+var __webpack_exports__ = {};
+/*!********************************************!*\
+  !*** ./src/js/components/content-intro.js ***!
+  \********************************************/
+/*******************************************************************************
+** Start of Content Intro(overview) & Content Intro (Testing) functionality
+*******************************************************************************/
+// Video Play Pause script
+$ = jQuery;
+var additionalVideoPlayBtn = document.querySelectorAll(".video-container .pause-play-btn");
+if (additionalVideoPlayBtn.length) {
+  additionalVideoPlayBtn.forEach(function (playBtn) {
+    playBtn.addEventListener("click", function (e) {
+      var videoElement = this.closest('.video-container').querySelector(".bg-loop-video");
+      if (videoElement.paused) {
+        videoElement.play();
+        this.classList.add('pause-icon');
+        this.classList.remove('play-icon');
+      } else {
+        videoElement.pause();
+        this.classList.add('play-icon');
+        this.classList.remove('pause-icon');
+      }
+    });
+  });
+}
+var additionalServices = document.querySelector(".ge9x-content-intro");
+if (additionalServices) {
+  $(window).on("scroll", function () {
+    $(".ge9x-content-intro .bg-scroll-video").each(function () {
+      var scrollTopPosition = $(window).scrollTop();
+      var paraTop = $(".bg-img").offset().top;
+      var topPosFrom = Math.floor((scrollTopPosition - paraTop) / 11.2);
+      var checkPosition = 30 - topPosFrom;
+      if (topPosFrom > 1) {
+        if ($(window).width() >= 1336 && $(window).width() < 2560) {
+          var _topPosFrom = Math.floor((scrollTopPosition - paraTop) / 20);
+          $(this).find(".bg-img").css({
+            objectPosition: "100% ".concat(60 - _topPosFrom, "%")
+          });
+        } else if ($(window).width() >= 768 && $(window).width() < 991) {
+          var _topPosFrom2 = Math.floor((scrollTopPosition - paraTop) / 20);
+          $(this).find(".bg-img").css({
+            objectPosition: "100% ".concat(60 - _topPosFrom2, "%")
+          });
+        } else if ($(window).width() >= 2560) {
+          var _topPosFrom3 = Math.floor((scrollTopPosition - paraTop) / 50);
+          $(this).find(".top-img").css({
+            objectPosition: "100% ".concat(30 - _topPosFrom3, "%")
+          });
+        } else {
+          $(this).find(".bg-img").css({
+            objectPosition: "100% ".concat(80 - topPosFrom, "%")
+          });
+        }
+
+        // let topImage = document.querySelector('.bg-img');
+      }
+    });
+  });
+}
+/******/ })()
+;
+//# sourceMappingURL=content-intro.js.map

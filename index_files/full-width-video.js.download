@@ -1,0 +1,22 @@
+/******/ (function() { // webpackBootstrap
+var __webpack_exports__ = {};
+/*!***********************************************!*\
+  !*** ./src/js/components/full-width-video.js ***!
+  \***********************************************/
+var geFullWidthVideo = document.querySelector(".full-width-video");
+if (geFullWidthVideo) {
+  var youtubeVideoID = geFullWidthVideo.querySelector(".ratio-16x9").getAttribute('data-video-id');
+  var safeIdMatch = youtubeVideoID && youtubeVideoID.match(/^[a-zA-Z0-9_-]{11}$/);
+  var youtubeUrl = safeIdMatch ? "https://www.youtube.com/embed/" + safeIdMatch[0] + "?autoplay=1&amp;modestbranding=1&amp;showinfo=0" : "";
+  if (geFullWidthVideo) {
+    geFullWidthVideo.addEventListener('shown.bs.modal', function (e) {
+      document.getElementById('full-video-overlay').setAttribute('src', youtubeUrl);
+    });
+    geFullWidthVideo.addEventListener('hide.bs.modal', function (e) {
+      document.getElementById('full-video-overlay').setAttribute('src', '');
+    });
+  }
+}
+/******/ })()
+;
+//# sourceMappingURL=full-width-video.js.map

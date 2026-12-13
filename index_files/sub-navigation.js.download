@@ -1,0 +1,225 @@
+// import $ from "jquery";
+
+(function ($, Drupal) {
+    $(document).ready(function () {
+
+        // console.log("script started");
+
+        if ($(window).width() < 768) {
+            $('.wp-block-aero-sub-navigation .subNavGEone ul li a').on('click', function () {
+
+                const targetEl = $(this).attr('href');
+                if ($(this).closest(".wp-block-aero-sub-navigation .subNavGEone").hasClass("sticky")) {
+                    if ($(targetEl).length) {
+                        $('html, body').animate({
+                            scrollTop: $(targetEl).offset().top - 135
+                        });
+                    }
+                } else {
+                    if ($(targetEl).length) {
+                        $('html, body').animate({
+                            scrollTop: $(targetEl).offset().top - 198
+                        });
+                    }
+                }
+
+            });
+        } else if ($(window).width() > 767 && $(window).width() < 991) {
+            $('.wp-block-aero-sub-navigation .subNavGEone ul li a').on('click', function () {
+
+                const targetEl = $(this).attr('href');
+                if ($(this).closest(".wp-block-aero-sub-navigation .subNavGEone").hasClass("sticky")) {
+                    if ($(targetEl).length) {
+                        $('html, body').animate({
+                            scrollTop: $(targetEl).offset().top - 160
+                        });
+                    }
+                } else {
+                    if ($(targetEl).length) {
+                        $('html, body').animate({
+                            scrollTop: $(targetEl).offset().top - 240
+                        });
+                    }
+                }
+
+            });
+        } else if ($(window).width() > 1200) {
+            $('.wp-block-aero-sub-navigation .subNavGEone ul li a').on('click', function () {
+
+                // console.log("script started 1200");
+                const targetEl = $(this).attr('href');
+                if ($(this).closest(".wp-block-aero-sub-navigation .subNavGEone").hasClass("sticky")) {
+                    if ($(targetEl).length) {
+
+                        $('html, body').animate({
+                            scrollTop: $(targetEl).offset().top - 155
+                        });
+                    }
+
+                } else {
+                    if ($(targetEl).length) {
+                        $('html, body').animate({
+                            scrollTop: $(targetEl).offset().top - 235
+                        });
+                    }
+                }
+
+            });
+        } else {
+            $('.wp-block-aero-sub-navigation .subNavGEone ul li a').on('click', function () {
+
+                const targetEl = $(this).attr('href');
+                if ($(this).closest(".wp-block-aero-sub-navigation .subNavGEone").hasClass("sticky")) {
+                    if ($(targetEl).length) {
+                        $('html, body').animate({
+                            scrollTop: $(targetEl).offset().top - 170
+                        });
+                    }
+                } else {
+                    if ($(targetEl).length) {
+                        $('html, body').animate({
+                            scrollTop: $(targetEl).offset().top - 250
+                        });
+                    }
+                }
+
+            });
+        }
+
+
+        let prev = 0;
+        let $window = $(window);
+        let nav = $('.wp-block-aero-sub-navigation .subNavGEone');
+
+        $(window).scroll(function () {
+
+            if ($('.wp-block-aero-sub-navigation .subNavGEone').length) {
+                let subNavHeightFromTop = $('.wp-block-aero-sub-navigation .subNavGEone').position().top;
+                let scrollTop = $(window).scrollTop();
+                let is_safari = navigator.userAgent.indexOf('Safari') != -1 && navigator.userAgent.indexOf('Chrome') == -1 &&  navigator.userAgent.indexOf('Android') == -1
+
+                // if (is_safari && scrollTop > subNavHeightFromTop) {
+                //     $('.wp-block-aero-sub-navigation .subNavGEone').addClass('sticky');
+                //     $('.wp-block-aero-sub-navigation .subNavGEone li').addClass('padd-LR');
+                //     console.log("SubNav Safari found")
+                // }
+
+              if ( scrollTop > subNavHeightFromTop) {
+                    $('.wp-block-aero-sub-navigation .subNavGEone').addClass('sticky');
+                    $('.wp-block-aero-sub-navigation .subNavGEone li').addClass('padd-LR');
+                    let wScrollTop = $window.scrollTop();
+                    nav.toggleClass('hidden', wScrollTop > prev);
+                    prev = wScrollTop;
+                    // console.log("Not Safari")
+                 
+                  // if user admin logged in
+                  if ($('.toolbar-horizontal').length) {
+                      let subNavTop = $('#block-aero-unified-main-menu').height();
+                      if (!$('#block-aero-unified-main-menu.fixed-top').length) {
+                          // main Navigation is not visible and Subnav fixed on top position and browser scrolling down
+                          $('.wp-block-aero-sub-navigation .subNavGEone.sticky.hidden').css('top', (subNavTop + 30) + 'px');
+                      }
+                      else {
+                         // main Navigation is visible and Subnav fixed on top position and browser scrolling up              
+                          let subNavPositionTop = $('#block-aero-unified-main-menu').position().top;
+                          $('.wp-block-aero-sub-navigation .subNavGEone.sticky').css('top', (subNavTop + subNavPositionTop + 30) + 'px');
+                      }
+                  }
+                }
+
+               else {
+                    $('.wp-block-aero-sub-navigation .subNavGEone').removeClass('sticky');
+                    $('.wp-block-aero-sub-navigation .subNavGEone li').removeClass('padd-LR');
+                    $('.wp-block-aero-sub-navigation .subNavGEone').css('top', '');              
+                }
+
+                let scrollPosition = $(window).scrollTop();
+
+                if ($('.wp-block-aero-sub-navigation .subNavGEone ul li a').length > 0) {
+
+                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').each(function (subNavLink) {
+                        let currentLink = $(this);
+                        //let refSection = $(currentLink.attr("href"));
+                        let refSection = $(this);
+
+                        if ($(window).width() < 768) {
+                            if (subNavLink == 0) {
+                                if ((refSection.position().top - 160) <= scrollPosition && (refSection.position().top + 360) + refSection.height() > scrollPosition) {
+                                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').removeClass("highlight-nav-item");
+                                    currentLink.addClass("highlight-nav-item");
+                                } else {
+                                    currentLink.removeClass("highlight-nav-item");
+                                }
+                            } else {
+                                if ((refSection.position().top - 60) <= scrollPosition && (refSection.position().top + 60) + refSection.height() > scrollPosition) {
+                                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').removeClass("highlight-nav-item");
+                                    currentLink.addClass("highlight-nav-item");
+                                }
+                                else {
+                                    currentLink.removeClass("highlight-nav-item");
+                                }
+                            }
+                        } else if ($(window).width() > 767 && $(window).width() < 991) {
+                            if (subNavLink == 0) {
+                                if ((refSection.position().top - 160) <= scrollPosition && (refSection.position().top + 360) + refSection.height() > scrollPosition) {
+                                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').removeClass("highlight-nav-item");
+                                    currentLink.addClass("highlight-nav-item");
+                                } else {
+                                    currentLink.removeClass("highlight-nav-item");
+                                }
+                            } else {
+                                if ((refSection.position().top - 80) <= scrollPosition && (refSection.position().top + 80) + refSection.height() > scrollPosition) {
+                                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').removeClass("highlight-nav-item");
+                                    currentLink.addClass("highlight-nav-item");
+                                }
+                                else {
+                                    currentLink.removeClass("highlight-nav-item");
+                                }
+                            }
+                        } else if ($(window).width() > 1200) {
+                            if (subNavLink == 0) {
+                                if ((refSection.position().top - 160) <= scrollPosition && (refSection.position().top + 360) + refSection.height() > scrollPosition) {
+                                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').removeClass("highlight-nav-item");
+                                    currentLink.addClass("highlight-nav-item");
+                                } else {
+                                    currentLink.removeClass("highlight-nav-item");
+                                }
+                            } else {
+                                if ((refSection.position().top - 160) <= scrollPosition && (refSection.position().top + 160) + refSection.height() > scrollPosition) {
+                                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').removeClass("highlight-nav-item");
+                                    currentLink.addClass("highlight-nav-item");
+                                }
+                                else {
+                                    currentLink.removeClass("highlight-nav-item");
+                                }
+                            }
+                        } else {
+                            if (subNavLink == 0) {
+                                if ((refSection.position().top - 160) <= scrollPosition && (refSection.position().top + 360) + refSection.height() > scrollPosition) {
+                                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').removeClass("highlight-nav-item");
+                                    currentLink.addClass("highlight-nav-item");
+                                } else {
+                                    currentLink.removeClass("highlight-nav-item");
+                                }
+                            } else {
+                                if ((refSection.position().top - 175) <= scrollPosition && (refSection.position().top + 175) + refSection.height() > scrollPosition) {
+                                    $('.wp-block-aero-sub-navigation .subNavGEone ul li a').removeClass("highlight-nav-item");
+                                    currentLink.addClass("highlight-nav-item");
+                                }
+                                else {
+                                    currentLink.removeClass("highlight-nav-item");
+                                }
+                            }
+                        }
+                    });
+
+                }
+
+
+            }
+
+        });
+
+    });
+})(jQuery, Drupal);
+

@@ -1,0 +1,151 @@
+(function ($, Drupal, drupalSettings) {
+
+  Drupal.behaviors.ge_unified_search = {
+    attach: function (context, settings) {
+      const searchPath = settings.ge_unified_search.search_path;
+      const overlayOpacity = settings.ge_unified_search.overlay_opacity;
+      const fastIframeMode = settings.ge_unified_search.fast_iframe_mode;
+      const skeletonMode = settings.ge_unified_search.skeleton_mode;
+
+      const initialize = function () {
+        if (document.readyState === "complete") {
+          document.removeEventListener('readystatechange', initialize);
+          const search_link = document.querySelector('a#ge-unified-search');
+          if (search_link) {
+            search_link.addEventListener("click", function (el) {
+              el.stopImmediatePropagation();
+              //el.preventDefault();
+
+              if (document.querySelector('a#ge-unified-search > i').className == 'ficon-search') {
+                const main_container = document.querySelector('div.dialog-off-canvas-main-canvas main');
+                const page_header_nav = document.querySelector('header.navigation:not(.ge-search) nav#block-aero-unified-main-menu');
+
+                if (page_header_nav) {
+                  const scrollbarWidth = window.innerWidth - document.body.offsetWidth;
+
+                  $.colorbox({
+                    opacity: overlayOpacity,
+                    iframe: true,
+                    className: 'ge-unified-search-container',
+                    href: searchPath,
+                    height: '100%',
+                    width: (main_container.offsetWidth + scrollbarWidth) + 'px',
+                    top: 0,
+                    left: 0,
+                    reposition: true,
+                    innerWidth: '100%',
+                    innerHeight: '100%',
+                    scrolling: true,
+                    transition: 'none',
+                    speed: 0,
+                    fastIframe: fastIframeMode,
+                    preloading: true,
+                    open: true,
+                    onOpen: function () {
+                      $("#cboxLoadingOverlay").css("opacity", overlayOpacity);
+                      $("#cboxLoadingGraphic").css("opacity", overlayOpacity);
+
+                      if (skeletonMode) {
+                        $("#cboxLoadingGraphic").css("background", "unset");
+                        $("#cboxLoadingGraphic").html(`
+                          <div id="ge-search-component-wrapper">
+                            <div id="ge-search-component">
+                              <section class="ge-search-section container-fluid">
+                                <div class="ge-search-form row mx-auto">
+                                  <div class="col-lg-8 col-md-8 col-12 offset-md-2 d-flex flex-row">
+                                    <h3 class="search-icon-heading"><div class="ficon-search"></div></h3>
+                                    <div class="js-form-item form-item js-form-type-textfield form-item-search-form-search-input js-form-item-search-form-search-input form-group">
+                                      <div class="v-skeleton-loader__bone input-box">
+                                        <input disabled class="form-autocomplete form-textfield form-control ui-autocomplete-input" type="text" id="edit-search-form-search-input" name="search_form[search_input]" size="60" maxlength="50">
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div id="ge-search-component-related" class="container-fluid mb-3">
+                                    <div class="row">
+                                      <div id="related-filler-container" class="col-lg-2 col-md-2 d-md-block d-none"></div>
+                                      <div id="popular-search-container" class="col-lg-4 col-md-4 col-12 px-1">
+                                        <div class="v-skeleton-loader__bone wrapper">
+                                          <div class="related-search"></div>
+                                          <div class="related-search-list">
+                                            <ul>
+                                              <li><span class=""></span></li>
+                                              <li><span class=""></span></li>
+                                              <li><span class=""></span></li>
+                                              <li><span class=""></span></li>
+                                            </ul>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                            <div id="ge-search-component-footer">
+                              <div id="ge-search-component-footer-item"></div>
+                            </div>
+                          </div>
+                        `);
+
+                        if (!$('#toolbar-administration').length) {
+                          $("#cboxLoadingOverlay").css("height", "434px");
+                          if (window.innerWidth <= 1024) {
+                            $('#cboxLoadingGraphic').css("top", "64px");
+                          }
+                          else {
+                            $('#cboxLoadingGraphic').css("top", "96px");
+                          }
+                        }
+                        else {
+                          $('#cboxLoadingOverlay').css("height", "513px");
+                        }
+                      }
+                      else {
+                        $('#cboxLoadingGraphic').css("top", "0");
+                      }
+
+                      $("#cboxLoadingOverlay").show();
+                      $("#cboxLoadingGraphic").show();
+                    },
+                    onComplete: function () {
+                      $("#cboxLoadingOverlay").hide();
+                      $("#cboxLoadingGraphic").hide();
+                    },
+                  });
+                }
+              }
+            });
+          }
+        }
+      };
+
+      if (document.readyState === "complete") {
+        initialize();
+      }
+      else {
+        document.addEventListener('readystatechange', initialize);
+      }
+
+
+      $(window).resize(function () {
+        const main_container = document.querySelector('div.dialog-off-canvas-main-canvas main');
+        const page_header_nav = document.querySelector('header.navigation:not(.ge-search) nav#block-aero-unified-main-menu');
+
+        if (page_header_nav) {
+          const scrollbarWidth = window.innerWidth - document.body.offsetWidth;
+
+          $.colorbox.resize({
+            height: '100%',
+            width: (main_container.offsetWidth + scrollbarWidth) + 'px',
+            top: 0,
+            left: 0,
+            reposition: true,
+            innerWidth: '100%',
+            innerHeight: '100%',
+          });
+        }
+      });
+
+    }
+  };
+
+})(jQuery, Drupal, drupalSettings);

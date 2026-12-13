@@ -1,0 +1,204 @@
+/******/ (function() { // webpackBootstrap
+var __webpack_exports__ = {};
+/*!**************************************!*\
+  !*** ./src/js/components/hotspot.js ***!
+  \**************************************/
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
+function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
+function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+document.addEventListener("DOMContentLoaded", function () {
+  var hotspotSlide = /*#__PURE__*/function () {
+    function hotspotSlide(el) {
+      _classCallCheck(this, hotspotSlide);
+      this.el = el;
+      this.slides = this.el.querySelectorAll(".slider-btn");
+      this.hotspotSlides = this.el.querySelectorAll('.image-hotspot-slide');
+      // get the index no for active element
+      this.getNodeindex = function (elm) {
+        return _toConsumableArray(elm.parentNode.children).indexOf(elm);
+      };
+      this.navigate();
+    }
+    return _createClass(hotspotSlide, [{
+      key: "navigate",
+      value: function navigate() {
+        for (var i = 0; i < this.slides.length; ++i) {
+          var slideno = this.slides[i];
+          this.slide(slideno);
+        }
+      }
+    }, {
+      key: "slide",
+      value: function slide(element) {
+        var self = this;
+        element.addEventListener("click", function (e) {
+          e.preventDefault();
+          var PerentContainer = this.closest('.hotspot-slide-section');
+          var activeBtn = this.getAttribute('data-view-btn');
+          PerentContainer.querySelector('.hotspot-slide-container .active-slide').classList.remove('active-slide');
+          PerentContainer.querySelector('[data-view=' + activeBtn + ']').classList.add('active-slide');
+          var activeSlide = PerentContainer.querySelector('.image-hotspot-slide.active-slide');
+          // const getNodeindex = elm => [...elm.parentNode.children].indexOf(elm)
+          var ActiveSlideIndex = self.getNodeindex(activeSlide);
+          self.slideBtnAnimate(PerentContainer);
+        }, false);
+      }
+    }, {
+      key: "slideBtnAnimate",
+      value: function slideBtnAnimate(parentElem) {
+        var sliderContainers = document.querySelectorAll(".slider-btn-container");
+        sliderContainers.forEach(function (container) {
+          var sliderBtns = container.querySelectorAll(".slider-btn");
+          var longSlide = container.querySelector(".long-slider");
+          sliderBtns[0].classList.remove("bttn-active");
+          sliderBtns[1].classList.add("bttn-active");
+          longSlide.style.transform = "translateX(50%)";
+          sliderBtns.forEach(function (button, index) {
+            button.addEventListener("click", function () {
+              sliderBtns.forEach(function (btn) {
+                return btn.classList.remove("bttn-active");
+              });
+              button.classList.add("bttn-active");
+              if (index === 0) {
+                longSlide.style.transform = "translateX(0%)";
+              } else {
+                longSlide.style.transform = "translateX(50%)";
+              }
+            });
+          });
+        });
+      }
+    }]);
+  }(); // function call
+  var hotspotDataModules = _toConsumableArray(document.querySelectorAll('[data-module="hotspot-slide"]'));
+  hotspotDataModules.forEach(function (element) {
+    element.dataset.module.split(" ").forEach(function () {
+      new hotspotSlide(element);
+    });
+  });
+
+  // Handle hotspot interactions
+  var sliderContainers = document.querySelectorAll('.image-hotspot-slide');
+  sliderContainers.forEach(function (element) {
+    var hotspotItemElm = element.querySelectorAll('.hotspot-item');
+    hotspotItemElm.forEach(function (elem) {
+      elem.style.top = elem.getAttribute('data-top');
+      elem.style.left = elem.getAttribute('data-left');
+    });
+  });
+  sliderContainers.forEach(function (container) {
+    var dotBtns = container.querySelectorAll('.hotspot-dot-button');
+    var bigdotBtns = container.querySelectorAll('.hotspot-bigdot-button');
+    var hpopup = container.querySelectorAll('.hotspot-popup');
+    var xpopup = container.querySelectorAll('.close-btn');
+    var firstdotBtn = dotBtns[0];
+
+    // Initialize first dot as active
+    firstdotBtn.classList.add('hotspot-active-dot');
+    hpopup[0].classList.add('mhpopup');
+
+    // Handle dot button clicks
+    dotBtns.forEach(function (button, index) {
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+
+        // Reset all elements
+        hpopup.forEach(function (popup) {
+          return popup.classList.remove('mhpopup');
+        });
+        dotBtns.forEach(function (btn) {
+          return btn.classList.remove('hotspot-active-dot');
+        });
+        hpopup.forEach(function (popup) {
+          return popup.classList.remove('active-hotspot-slide');
+        });
+        bigdotBtns.forEach(function (btn) {
+          return btn.classList.remove('active');
+        });
+
+        // Activate current button
+        button.classList.add('hotspot-active-dot');
+        var correspondingBigBtn = bigdotBtns[index];
+        var correspondingPopup = hpopup[index];
+        if (correspondingPopup) {
+          correspondingPopup.classList.add('active-hotspot-slide');
+          xpopup[index].addEventListener('click', function () {
+            correspondingPopup.classList.remove('active-hotspot-slide');
+            bigdotBtns.forEach(function (btn) {
+              return btn.classList.remove('active');
+            });
+            dotBtns[0].classList.remove('hotspot-active-dot');
+            hpopup[0].classList.add('mhpopup');
+          });
+        }
+        if (correspondingBigBtn) {
+          correspondingBigBtn.classList.add('active');
+          var currentLeftValue = parseInt(correspondingBigBtn.parentElement.style.left);
+          if (currentLeftValue < 50) {
+            correspondingPopup.style.marginLeft = '-0.25rem';
+          }
+        }
+      });
+    });
+
+    // Handle big dot button clicks
+    bigdotBtns.forEach(function (button, index) {
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+
+        // Reset all elements
+        hpopup.forEach(function (popup) {
+          return popup.classList.remove('mhpopup');
+        });
+        dotBtns.forEach(function (btn) {
+          return btn.classList.remove('hotspot-active-dot');
+        });
+        bigdotBtns.forEach(function (btn) {
+          return btn.classList.remove('active');
+        });
+        hpopup.forEach(function (popup) {
+          return popup.classList.remove('active-hotspot-slide');
+        });
+        var correspondingDotBtn = dotBtns[index];
+        var correspondingBigBtn = bigdotBtns[index];
+        var correspondingPopup = hpopup[index];
+        if (correspondingDotBtn) {
+          correspondingDotBtn.classList.add('hotspot-active-dot');
+        }
+        if (correspondingPopup) {
+          correspondingPopup.classList.add('active-hotspot-slide');
+          xpopup[index].addEventListener('click', function () {
+            correspondingPopup.classList.remove('active-hotspot-slide');
+            bigdotBtns.forEach(function (btn) {
+              return btn.classList.remove('active');
+            });
+            dotBtns.forEach(function (btn) {
+              return btn.classList.remove('hotspot-active-dot');
+            });
+            dotBtns[0].classList.add('hotspot-active-dot');
+            hpopup[0].classList.add('mhpopup');
+          });
+        }
+        if (correspondingBigBtn) {
+          correspondingBigBtn.classList.add('active');
+          var currentLeftValue = parseInt(correspondingBigBtn.parentElement.style.left);
+          if (currentLeftValue < 50) {
+            correspondingPopup.style.marginLeft = '-0.25rem';
+          }
+        }
+      });
+    });
+  });
+});
+/******/ })()
+;
+//# sourceMappingURL=hotspot.js.map

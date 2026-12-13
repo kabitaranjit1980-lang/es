@@ -1,0 +1,102 @@
+(function (Drupal, drupalSettings) {
+
+  Drupal.behaviors.ge_link_extra_attributes = {
+    attach: function (context, settings) {
+
+      let enable_open_new = settings['ge_link_extra_attributes']['enable_open_new'];
+      let new_title_suffix = settings['ge_link_extra_attributes']['new_title_suffix'];
+      let new_text_to_empty_title = settings['ge_link_extra_attributes']['new_text_to_empty_title'];
+      let new_rel_values = settings['ge_link_extra_attributes']['new_rel_values'];
+      let new_class_values = settings['ge_link_extra_attributes']['new_class_values'];
+
+      let enable_open_self = settings['ge_link_extra_attributes']['enable_open_self'];
+      let self_title_suffix = settings['ge_link_extra_attributes']['self_title_suffix'];
+      let self_text_to_empty_title = settings['ge_link_extra_attributes']['self_text_to_empty_title'];
+      let self_rel_values = settings['ge_link_extra_attributes']['self_rel_values'];
+      let self_class_values = settings['ge_link_extra_attributes']['self_class_values'];
+
+      document.addEventListener('readystatechange', function(event) {
+        if (event.target.readyState === "complete") {
+          if (enable_open_new) {
+            document.querySelectorAll('a[target="_blank"]').forEach(function (link) {
+              if (new_text_to_empty_title) {
+                if (!link.hasAttribute('title')) {
+                  if (link.innerText) {
+                    link.setAttribute('title', link.innerText);
+                  }
+                }
+              }
+
+              if (new_title_suffix) {
+                if (link.hasAttribute('title')) {
+                  if (!link.getAttribute('title').includes(new_title_suffix)) {
+                    link.setAttribute('title', link.getAttribute('title') + ' '  + new_title_suffix);
+                  }
+                }
+                else {
+                  link.setAttribute('title', new_title_suffix);
+                }
+              }
+
+              if (new_rel_values && new_rel_values.length) {
+                new_rel_values.forEach(function(relValue) {
+                  if (relValue && (!link.relList.contains(relValue))) {
+                    link.relList.add(relValue)
+                  }
+                });
+              }
+
+              if (new_class_values && new_class_values.length) {
+                new_class_values.forEach(function(classValue) {
+                  if (classValue && (!link.classList.contains(classValue))) {
+                    link.classList.add(classValue)
+                  }
+                });
+              }
+            });
+          }
+
+          if (enable_open_self) {
+            document.querySelectorAll('a:not([target="_blank"])').forEach(function (link) {
+              if (self_text_to_empty_title) {
+                if (!link.hasAttribute('title')) {
+                  if (link.innerText) {
+                    link.setAttribute('title', link.innerText);
+                  }
+                }
+              }
+
+              if (self_title_suffix) {
+                if (link.hasAttribute('title')) {
+                  if (!link.getAttribute('title').includes(self_title_suffix)) {
+                    link.setAttribute('title', link.getAttribute('title') + ' '  + self_title_suffix);
+                  }
+                }
+                else {
+                  link.setAttribute('title', self_title_suffix);
+                }
+              }
+
+              if (self_rel_values && self_rel_values.length) {
+                self_rel_values.forEach(function(relValue) {
+                  if (relValue && (!link.relList.contains(relValue))) {
+                    link.relList.add(relValue)
+                  }
+                });
+              }
+
+              if (self_class_values && self_class_values.length) {
+                self_class_values.forEach(function(classValue) {
+                  if (classValue && (!link.classList.contains(classValue))) {
+                    link.classList.add(classValue)
+                  }
+                });
+              }
+            });
+          }
+        }
+      });
+    }
+  };
+
+})(Drupal, drupalSettings);

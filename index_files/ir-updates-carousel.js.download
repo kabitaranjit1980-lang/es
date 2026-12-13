@@ -1,0 +1,113 @@
+/******/ (function() { // webpackBootstrap
+var __webpack_exports__ = {};
+/*!**************************************************!*\
+  !*** ./src/js/components/ir-updates-carousel.js ***!
+  \**************************************************/
+$(document).ready(function () {
+  /*******************************************************************************
+  ** Slick carousel - Must be used only for non-AeroBlox pages (paragraph bundles - IR Updates Carousel)
+  **   ususally carousel paragraph bundles are embedded as: div.field__item section.portfolio-section
+  **   - https://www.geaerospace.com/investor-relations/ir-updates
+  *******************************************************************************/
+
+  if ($("div.field__item section.portfolio-section .ir-updates-for").length > 0) {
+    $("section.portfolio-section .ir-updates-for").slick({
+      slidesToShow: 2.4,
+      slidesToScroll: 1,
+      arrows: true,
+      infinite: false,
+      autoplay: false,
+      variableWidth: true,
+      swipeToSlide: true,
+      responsive: [{
+        breakpoint: 1200,
+        settings: {
+          slidesToShow: 3.2,
+          slidesToScroll: 1
+        }
+      }, {
+        breakpoint: 768,
+        settings: {
+          slidesToShow: 1.2,
+          slidesToScroll: 1
+        }
+      }]
+    });
+    $("section.portfolio-section:has(.ir-updates-for) .prev-btn").click(function () {
+      $("section.portfolio-section .ir-updates-for").slick("slickPrev");
+    });
+    $("section.portfolio-section:has(.ir-updates-for) .next-btn").click(function () {
+      $("section.portfolio-section .ir-updates-for").slick("slickNext");
+    });
+    $("section.portfolio-section:has(.ir-updates-for) .prev-btn").addClass("ctrl-disabled");
+    $("section.portfolio-section .ir-updates-for").on("afterChange", function () {
+      if ($("section.portfolio-section:has(.ir-updates-for) .slick-prev").hasClass("slick-disabled")) {
+        $("section.portfolio-section:has(.ir-updates-for) .prev-btn").addClass("ctrl-disabled");
+      } else {
+        $("section.portfolio-section:has(.ir-updates-for) .prev-btn").removeClass("ctrl-disabled");
+      }
+      if ($("section.portfolio-section:has(.ir-updates-for) .slick-next").hasClass("slick-disabled")) {
+        $("section.portfolio-section:has(.ir-updates-for) .next-btn").addClass("ctrl-disabled");
+      } else {
+        $("section.portfolio-section:has(.ir-updates-for) .next-btn").removeClass("ctrl-disabled");
+      }
+    });
+  }
+
+  /*******************************************************************************
+  ** Slick carousel - Must be used only for non-AeroBlox pages (paragraph bundles - IR Financial News Carousel)
+  **   ususally carousel paragraph bundles are embedded as: div.field__item section.portfolio-section
+  **   - https://www.geaerospace.com/investor-relations/ir-updates
+  *******************************************************************************/
+
+  if ($("div.field__item section.portfolio-section .ir-updates-variant-for").length > 0) {
+    $("section.portfolio-section .ir-updates-variant-for").slick({
+      slidesToShow: 2.4,
+      slidesToScroll: 1,
+      arrows: true,
+      infinite: false,
+      autoplay: false,
+      variableWidth: true,
+      swipeToSlide: true,
+      responsive: [{
+        breakpoint: 1200,
+        settings: {
+          slidesToShow: 3.2,
+          slidesToScroll: 1
+        }
+      }, {
+        breakpoint: 768,
+        settings: {
+          slidesToShow: 1.2,
+          slidesToScroll: 1
+        }
+      }]
+    });
+    $("section.portfolio-section:has(.ir-updates-variant-for) .prev-btn").click(function () {
+      $("section.portfolio-section .ir-updates-variant-for").slick("slickPrev");
+    });
+    $("section.portfolio-section:has(.ir-updates-variant-for) .next-btn").click(function () {
+      $("section.portfolio-section .ir-updates-variant-for").slick("slickNext");
+    });
+    $("section.portfolio-section:has(.ir-updates-variant-for) .prev-btn").addClass("ctrl-disabled");
+    $("section.portfolio-section .ir-updates-variant-for").on("afterChange", function () {
+      if ($("section.portfolio-section:has(.ir-updates-variant-for) .slick-prev").hasClass("slick-disabled")) {
+        $("section.portfolio-section:has(.ir-updates-variant-for) .prev-btn").addClass("ctrl-disabled");
+      } else {
+        $("section.portfolio-section:has(.ir-updates-variant-for) .prev-btn").removeClass("ctrl-disabled");
+      }
+      if ($("section.portfolio-section:has(.ir-updates-variant-for) .slick-next").hasClass("slick-disabled")) {
+        $("section.portfolio-section:has(.ir-updates-variant-for) .next-btn").addClass("ctrl-disabled");
+      } else {
+        $("section.portfolio-section:has(.ir-updates-variant-for) .next-btn").removeClass("ctrl-disabled");
+      }
+    });
+  }
+
+  /*******************************************************************************
+  ** End of Slick carousel
+  *******************************************************************************/
+});
+/******/ })()
+;
+//# sourceMappingURL=ir-updates-carousel.js.map

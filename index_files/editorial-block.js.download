@@ -1,0 +1,30 @@
+let editblock = document.querySelectorAll(".wp-block-aero-editorial-block");
+if(editblock.length){
+let additionalVideoPlayBtn = document.querySelectorAll(".wp-block-aero-editorial-block .pause-play-btn");
+for(let editblocki=0; editblocki < additionalVideoPlayBtn.length ; editblocki++){
+
+  let testvideo = additionalVideoPlayBtn[editblocki].closest(".vid-wrapper");
+  let bgloopVideo = testvideo.querySelector(".bg-loop-video");
+  additionalVideoPlayBtn[editblocki].addEventListener("click", videoPlayAndPause);
+
+
+    function videoPlayAndPause() {
+      if (bgloopVideo.paused) {
+        bgloopVideo.play();
+        additionalVideoPlayBtn[editblocki].classList.add("pause-icon");
+        additionalVideoPlayBtn[editblocki].classList.remove("play-icon");
+      } else {
+        bgloopVideo.pause();
+        additionalVideoPlayBtn[editblocki].classList.add("play-icon");
+        additionalVideoPlayBtn[editblocki].classList.remove("pause-icon");
+      }
+    
+  }
+
+
+}
+
+
+
+
+}

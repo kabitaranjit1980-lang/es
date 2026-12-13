@@ -1,0 +1,23 @@
+/******/ (function() { // webpackBootstrap
+var __webpack_exports__ = {};
+/*!*******************************************!*\
+  !*** ./src/js/components/single-quote.js ***!
+  \*******************************************/
+var singleQuote = document.querySelectorAll(".single-quote");
+if (singleQuote.length) {
+  document.addEventListener("scroll", function () {
+    // $(".bg-image-container").each(function () {
+    var scrollTopPosition = window.pageYOffset;
+    var bgImg = document.getElementById("single-quote-bg");
+    var imgDistanceFromTop = window.pageYOffset + bgImg.getBoundingClientRect().top;
+    var bottomPositionFrom = Math.floor((scrollTopPosition - imgDistanceFromTop) / 5);
+    if (window.innerWidth <= 992) {
+      bottomPositionFrom = Math.floor((scrollTopPosition - imgDistanceFromTop) / 8);
+    }
+    bgImg.style.bottom = -bottomPositionFrom + "px";
+    // $(".single-quote-bg").css({ bottom: -bottomPositionFrom });
+  });
+}
+/******/ })()
+;
+//# sourceMappingURL=single-quote.js.map

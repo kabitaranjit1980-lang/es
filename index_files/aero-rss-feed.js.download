@@ -1,0 +1,107 @@
+// aero rss feed script
+(function () {
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(String(str)));
+    return div.innerHTML;
+  }
+
+  function safeUrl(url) {
+    try {
+      var parsed = new URL(url);
+      return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? url : '#';
+    } catch (e) {
+      return '#';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function (event) {
+    document.querySelectorAll(".wp-block-aero-rss-feeds").forEach(function (el) {
+      var idx = el.getAttribute('data-instance-id');
+      let linkTargetValue = el.getAttribute('data-link');
+      var section = document.querySelector(".wp-block-aero-rss-feeds[data-instance-id='" + idx + "']");
+      var rssEndpoint = section.getAttribute('data-feed-source');
+      var rssFeedItems;
+      // Using fetch to retrieve RSS Feeds
+      fetch(rssEndpoint, {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-cache',
+        headers: {
+          "Content-Type": "application/rss+xml; charset=utf-8",
+          "Accept": "application/rss+xml",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Headers": "Origin, Content-Type, Accept",
+        },
+
+      }).then((response) => {
+        if (!response.ok) {
+          return;
+        }
+        else {
+          return response.text();
+        }
+      }).then((text) => {
+        return text;
+      }).then((data) => {
+
+        var results = new DOMParser().parseFromString(data, "text/xml");
+        var items = results.querySelectorAll("item");
+
+        var rss_items = [];
+        if (items.length) {
+          items.forEach(function (el) {
+            var pubDate = el.querySelector("publishedOn").querySelector("time").textContent;
+            var date = new Date(pubDate);
+            var months = Array("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December");
+            var string = months[date.getMonth()] + " " + date.getDate() + ", " + date.getFullYear();
+
+            rss_items.push({
+              "title": escapeHtml(el.querySelector("title").textContent),
+              "link": escapeHtml(safeUrl(el.querySelector("link").textContent.trim())),
+              "description": escapeHtml(el.querySelector("description").textContent),
+              "contentType": escapeHtml(el.querySelector("contentType").textContent),
+              "pubDate": escapeHtml(string),
+            });
+          });
+        }
+
+        return rss_items;
+      }).then((feed_items) => {
+
+        var feeds_markup = '';
+
+        if (feed_items.length) {
+          let linkTargetAttr = (linkTargetValue === "newTab") ? '_blank' : '_self';
+          let relAttr = (linkTargetValue === "newTab") ? 'rel="noopener noreferrer"' : '';
+          feed_items.forEach(function (item) {
+
+            feeds_markup +=
+              `<div class="news-item">
+                <div class="news-info">
+                    <a href="${item.link}" target="${linkTargetAttr}" ${relAttr} class="news-category">${item.description}</a>
+                    <a href="${item.link}" target="${linkTargetAttr}" ${relAttr} class="news-type">${item.contentType}</a>
+                    <span class="news-date">${item.pubDate}</span>
+                </div>
+                <a href="${item.link}" target="${linkTargetAttr}" ${relAttr} class="row news-row">
+                    <h4 class="news-title col-9 col-sm-10">
+                    ${item.title}
+                    </h4>
+                    <div class="col-3 d-flex justify-content-end mt-2 col-sm-2">
+                        <button class="cir-button cir-light-10 btn-arrow-right-icon mt-1"></button>
+                    </div>
+                </a>
+            </div>`;
+          });
+        }
+
+        document.querySelector(".wp-block-aero-rss-feeds[data-instance-id = '" + idx + "'] .news").innerHTML = feeds_markup;
+
+      }).catch(err => console.log('error', err));
+
+    })
+
+  });
+
+})();

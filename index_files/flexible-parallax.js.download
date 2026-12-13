@@ -1,0 +1,265 @@
+// ********************************************************************************************//
+// script for the sticky animation in the flexible parallax component
+// ********************************************************************************************//
+function stickyAnimationFlexiParallax() {
+  const flexibleParallax = document.querySelectorAll('.wp-block-aero-flexible-parallax');
+  
+  if (flexibleParallax && flexibleParallax.length > 0) {
+    const isMobile = window.innerWidth <= 991;
+
+    flexibleParallax.forEach((stickyitem) => {
+      const firstStickyItem = stickyitem.querySelector('.sticky-text-1');
+      const seccondStickyItem = stickyitem.querySelector('.sticky-text-2');
+      
+      if (firstStickyItem && seccondStickyItem) {
+        seccondStickyItem.style.top = `${firstStickyItem.offsetHeight}px`;
+      }
+      
+      const stickycolumn = stickyitem.querySelector('.sticky-content');
+      const rect = stickyitem.getBoundingClientRect(); // Measures the main component
+      const stickyTop = rect.top;
+      
+      if (stickycolumn) {
+        if (stickyTop <= 0) {
+          stickycolumn.classList.add('fixed');
+        } else {
+          stickycolumn.classList.remove('fixed');
+        }
+      }
+
+      // --- CORRECTED SCROLL PROGRESS LOGIC FOR TALL COMPONENTS ---
+      if (isMobile) {
+        const viewportHeight = window.innerHeight;
+        
+        // Total scrollable distance for this element through the viewport
+        const totalDistance = rect.height + viewportHeight;
+        
+        // How far the element has traveled into the viewport from the bottom edge
+        const traveledDistance = viewportHeight - rect.top;
+        
+        // Calculate percentage (clamped between 0 and 100)
+        let scrollPercent = (traveledDistance / totalDistance) * 100;
+        scrollPercent = Math.max(0, Math.min(100, scrollPercent));
+        
+        // Round to nearest 10 for clean classes
+        const visiblePercentage = Math.round(scrollPercent / 10) * 10;
+
+        // Clean up old classes
+        for (let i = 0; i <= 100; i += 5) {
+          stickyitem.classList.remove(`in-view-${i}`);
+        }
+
+        // Apply classes progressively up to the current scroll percentage
+        for (let i = 0; i <= 100; i += 5) {
+          if (visiblePercentage >= i) {
+            stickyitem.classList.add(`in-view-${i}`);
+          }
+        }
+      } else {
+        // Clean up classes if resized out of mobile view
+        for (let i = 0; i <= 100; i += 5) {
+          stickyitem.classList.remove(`in-view-${i}`);
+        }
+      }
+    });
+  }
+}
+
+window.addEventListener('resize', stickyAnimationFlexiParallax);
+window.addEventListener('scroll', stickyAnimationFlexiParallax);
+
+// ********************************************************************************************//
+// end the script for the sticky animation in the flexible parallax component
+// ********************************************************************************************//
+
+
+//************************************************************************************* *//
+// start the carousel script
+// The below script for the  fp-carousel component, it will check if the slick is available and if the carousel element exists in the DOM before initializing the slick carousel.
+// The slick carousel is initialized on the element with class .fp-carousel__track inside the carousel element with class .fp-carousel
+// The slick carousel is configured with options based on the data attributes of the carousel element with class .wp-block-aero-fp-carousel
+// The carousel element with class  .fp-carousel
+// This check is necessary because the MutationObserver may trigger before the carousel is added to the DOM
+//************************************************************************************* *//
+
+
+(function ($) {
+  //import $ from 'jquery';
+  //import 'slick-carousel';
+
+ let hasWarnedMissingSlick = false;
+
+function isSlickAvailable() {
+  return !!($ && $.fn && typeof $.fn.slick === 'function');
+}
+
+function safeWarnMissingSlick() {
+  if (hasWarnedMissingSlick) {
+    return;
+  }
+
+  hasWarnedMissingSlick = true;
+
+  if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+    console.warn('AeroBlox carousel: slick is not available. Skipping carousel initialization.');
+  }
+}
+
+function initSlick(root = document) {
+  if (!isSlickAvailable()) {
+    safeWarnMissingSlick();
+    return;
+  }
+  
+ 
+  if (!$(root).find('.wp-block-aero-fp-carousel .fp-carousel').length) {
+    return;
+  }
+
+  $(root)
+    .find('.wp-block-aero-fp-carousel .fp-carousel')
+    .each(function () {
+      const $carousel = $(this);
+      const $section = $carousel.closest('.wp-block-aero-fp-carousel');
+      const $track = $carousel.find('.fp-carousel__track').first();
+      
+      if (!$track.length || $track.hasClass('slick-initialized')) { return; }
+
+      const autoplay = $section.attr('data-autoplay') === 'true';
+      
+      const autoplaySpeed = parseInt($section.attr('data-autoplay-speed') || '5000', 10);
+      const loop = $section.attr('data-loop') === 'true';
+      const showArrows = $section.attr('data-show-arrows') === 'true';
+      const showDots = $section.attr('data-show-dots') === 'true';
+      const slideCount = $track.find('.fp-carousel__slide').length;
+      const initialSlide = Math.floor(Math.random() * slideCount);
+      const configuredSlidesToShow = Math.max(1, parseInt($section.attr('data-slides-to-show') || '1', 10));
+      const configuredSlidesToScroll = Math.max(1, parseInt($section.attr('data-slides-to-scroll') || '1', 10));
+      const effectiveSlidesToShow = Math.min(configuredSlidesToShow, Math.max(1, slideCount));
+      const effectiveSlidesToScroll = Math.min(configuredSlidesToScroll, effectiveSlidesToShow);
+
+      $track.slick({
+        slidesToShow: effectiveSlidesToShow,
+        slidesToScroll: effectiveSlidesToScroll,
+        initialSlide: initialSlide,
+        infinite: loop && slideCount > effectiveSlidesToShow,
+        arrows: showArrows && slideCount > effectiveSlidesToShow,
+        dots: showDots && slideCount > 1,
+        autoplay: autoplay,
+        autoplaySpeed: Number.isFinite(autoplaySpeed) ? autoplaySpeed : 5000,
+        accessibility: true,
+        pauseOnHover: true,
+        pauseOnFocus: true,
+        adaptiveHeight: true,
+        prevArrow: $carousel.find('.fp-carousel__arrow--prev').first(),
+        nextArrow: $carousel.find('.fp-carousel__arrow--next').first(),
+        appendDots: $carousel.find('.fp-carousel__dots').first(),
+        responsive: [
+          {
+            breakpoint: 992,
+            settings: {
+              // slidesToShow: effectiveSlidesToShow,
+              // slidesToScroll: effectiveSlidesToScroll,
+               slidesToShow: 1,
+              slidesToScroll: 1
+            }
+          },
+          {
+            breakpoint: 768,
+            settings: {
+              slidesToShow: 1,
+              slidesToScroll: 1
+            }
+          }
+        ]
+      });
+    });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function () {
+    initSlick(document);
+  });
+} else {
+  initSlick(document);
+}
+
+if (typeof MutationObserver !== 'undefined' && document.body) {
+  const observer = new MutationObserver(function (mutations) {
+    const hasNewNodes = mutations.some(function (m) {
+      return m.addedNodes && m.addedNodes.length > 0;
+    });
+
+    if (hasNewNodes) {
+      initSlick(document);
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
+
+})(jQuery);
+
+// ********************************************************************************************//
+//  end the carousel script 
+// ********************************************************************************************//
+
+
+// ********************************************************************************************//
+// script for the accordion innder component 
+// *******************************************************************************************//
+
+function setAccordionItemState(item, isOpen) {
+  item.classList.toggle('open', isOpen);
+  item.classList.toggle('close', !isOpen);
+
+  const header = item.querySelector('.fp-accordion-header-block');
+  const content = item.querySelector('.fp-accordion-item-content');
+
+  if (header) {
+    header.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  if (content) {
+    content.setAttribute('aria-hidden', String(!isOpen));
+  }
+}
+
+function initializeAccordions() {
+  document.addEventListener('click', (clickEvent) => {
+    const header = clickEvent.target.closest('.fp-accordion-header-block');
+
+    if (!header) {
+      return;
+    }
+
+    const currentItem = header.closest('.wp-block-aero-fb-accordion-item');
+
+    if (!currentItem) {
+      return;
+    }
+
+    const isOpen = currentItem.classList.contains('open');
+    const isSmallDevice = window.matchMedia('(max-width: 991px)').matches;
+
+    if (!isSmallDevice && !isOpen && currentItem.parentElement) {
+      const siblingItems = [...currentItem.parentElement.children].filter((item) =>
+        item.classList.contains('wp-block-aero-fb-accordion-item') && item !== currentItem
+      );
+
+      siblingItems.forEach((item) => setAccordionItemState(item, false));
+    }
+
+    setAccordionItemState(currentItem, !isOpen);
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeAccordions);
+} else {
+  initializeAccordions();
+}
+// ********************************************************************************************//
+//  end the accordion script
+// ********************************************************************************************//

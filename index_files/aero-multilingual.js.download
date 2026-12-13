@@ -1,0 +1,44 @@
+(function (Drupal, drupalSettings) {
+
+  Drupal.behaviors.aeroMultilingual = {
+    attach: function (context, settings) {
+      const aerospace_multilingual_settings = (drupalSettings && drupalSettings.aerospace_multilingual) ? drupalSettings.aerospace_multilingual : {};
+      // display_languages is an array of { 'lang_code': 'lang_display' }
+      // (e.g. Native - {en: 'English', ko: '한국어', pt-br: 'Português'} or English - {en: 'English', ko: 'Korean', pt-br: 'Português'} )
+      // lang_displayed will already be in their expected display type of either Native or English and transformed if required
+      // only languages expected in the dropdown will be included
+      const display_languages = aerospace_multilingual_settings['display_languages'] ? aerospace_multilingual_settings['display_languages'] : {};
+
+      // Nothing to do if there are no mappings.
+      if (!Object.keys(display_languages).length && !Object.keys(display_languages).length) {
+        return;
+      }
+
+      window.addEventListener("load", () => {
+        // Set the dropdown's selected language display
+        const selectedContainer = document.querySelector("div#edit-lang-dropdown-select-dd-placeholder div.dd-select");
+        const selectedLangCode = selectedContainer.querySelector('input#edit-lang-dropdown-select').value;
+        const selectedDisplayedLabel = selectedContainer.querySelector('a.dd-selected label.dd-selected-text');
+        selectedDisplayedLabel.textContent = display_languages[selectedLangCode];
+
+        const selectOptions = document.querySelectorAll("div#edit-lang-dropdown-select-dd-placeholder ul.dd-options li a.dd-option");
+        // Iterate through each dropdown selection option
+        selectOptions.forEach(option => {
+          // Update labels on dropdown selection options
+          const langCode = option.querySelector("input.dd-option-value").value;
+          const selectLabel = option.querySelector("label.dd-option-text");
+          selectLabel.textContent = display_languages[langCode];
+
+          // Add event listener for each dropdown selection option
+          option.addEventListener('click', event => {
+            // When a dropdown option is clicked, set the dropdown's selected language display
+            const selectedLabel = document.querySelector("div#edit-lang-dropdown-select-dd-placeholder div.dd-select a.dd-selected label.dd-selected-text");
+            selectedLabel.textContent = event.target.textContent;
+            selectedLabel.textContent = display_languages[langCode];
+          });
+        });
+      });
+    }
+  };
+
+})(Drupal, drupalSettings);

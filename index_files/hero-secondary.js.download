@@ -1,0 +1,91 @@
+// YouTube Player API for header BG video
+const ytScriptTag = document.createElement('script');
+ytScriptTag.src = "https://www.youtube.com/iframe_api";
+const firstYTScriptTag = document.getElementsByTagName('script')[0];
+firstYTScriptTag.parentNode.insertBefore(ytScriptTag, firstYTScriptTag);
+// Insert the <script> tag targeting the iframe API
+// Keep references for all players
+let heroSecYTPlayers = [];
+
+function initVimeoBackgroundVideo() {
+    const vimeoSections = document.querySelectorAll('.wp-block-aero-hero-secondary .js-background-vimeo');
+    if (!vimeoSections.length) {
+        return;
+    }
+
+    vimeoSections.forEach((section) => {
+        const iframe = section.querySelector('iframe');
+        const overlay = section.parentElement.querySelector('.js-video-overlay');
+
+        if (!iframe || !overlay || section.dataset.vimeoInitialized === 'true') {
+            return;
+        }
+
+        section.dataset.vimeoInitialized = 'true';
+
+        const fadeOverlay = () => {
+            window.setTimeout(() => {
+                overlay.classList.add('yt__video-overlay--fadeOut');
+            }, 600);
+        };
+
+        const showOverlay = () => {
+            overlay.classList.remove('yt__video-overlay--fadeOut');
+        };
+
+        iframe.addEventListener('load', fadeOverlay, { once: true });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                showOverlay();
+            } else {
+                fadeOverlay();
+            }
+        });
+    });
+}
+
+function onYouTubeIframeAPIReady() {
+    const videoSections = document.querySelectorAll('.wp-block-aero-hero-secondary .js-background-video');
+    if (videoSections.length) {
+        videoSections.forEach((section, index) => {
+            const videoId = section.getAttribute('data-video');
+            const playerContainer = section.querySelector('.yt-player');
+            const overlay = section.parentElement.querySelector('.js-video-overlay');
+
+            const player = new YT.Player(playerContainer, {
+                width: '1280',
+                height: '720',
+                videoId: videoId,
+                playerVars: {
+                    autoplay: 1,
+                    mute: 1,
+                    controls: 0,
+                    modestbranding: 1,
+                    rel: 0,
+                    showinfo: 0,
+                    disablekb: 1,
+                    iv_load_policy: 3,
+                    loop: 1,
+                    playlist: videoId
+                },
+                events: {
+                    'onReady': (event) => {
+                        event.target.mute();
+                        event.target.playVideo();
+                    },
+                    'onStateChange': (event) => {
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            overlay.classList.add('yt__video-overlay--fadeOut');
+                        }
+                    }
+                }
+            });
+
+            heroSecYTPlayers.push(player);
+        });
+    }
+}
+
+window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
+initVimeoBackgroundVideo();

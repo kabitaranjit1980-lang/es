@@ -1,0 +1,25 @@
+/******/ (function() { // webpackBootstrap
+var __webpack_exports__ = {};
+/*!***************************************************!*\
+  !*** ./src/js/components/parallax-large-image.js ***!
+  \***************************************************/
+var parallaxImg = document.querySelectorAll(".parallax-large-image");
+if (parallaxImg.length) {
+  jQuery(window).on("scroll", function () {
+    jQuery(".parallax-img-container").each(function () {
+      var scrollTopPosition = jQuery(window).scrollTop();
+      var paraHeight = jQuery(this).height();
+      var paraTop = jQuery(this).offset().top;
+      var paraTopPos = scrollTopPosition + jQuery(this).position().top;
+      var ParaTopPosFrom = Math.floor((scrollTopPosition - paraTop) / 5);
+      if (scrollTopPosition > paraTopPos - paraHeight && scrollTopPosition < paraTopPos + paraHeight + 100) {
+        jQuery(this).children().css({
+          objectPosition: "50% jQuery{ParaTopPosFrom}px"
+        });
+      }
+    });
+  });
+}
+/******/ })()
+;
+//# sourceMappingURL=parallax-large-image.js.map

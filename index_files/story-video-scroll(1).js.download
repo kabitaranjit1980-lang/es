@@ -1,0 +1,156 @@
+document.addEventListener('DOMContentLoaded', function () {
+  // 1. Select all story blocks on the page
+  const storyBlocks = document.querySelectorAll('.wp-block-aero-story-video-scroll');
+  if (!storyBlocks.length) {
+    return;
+  }
+
+  const blockLinePositions = new WeakMap();
+  function setupBlock(block) {
+    const heroContainer = block.querySelector('.video-container');
+    const lines = block.querySelectorAll('.lines');
+    const rightText = block.querySelector('.right-text');
+
+    if (!heroContainer || !lines.length || !rightText) {
+      return;
+    }
+
+    // --- CHANGE 2: Measure and Apply Dynamic Height ---
+    // if (lines.length > 0) {
+    //   // Get the height of the very first line, including padding/margin.
+    //   const singleLineHeight = lines[0].offsetHeight;
+
+    //   // Apply this measured height to the container to create a perfect viewport.
+    //   rightText.style.height = `${singleLineHeight}px`;
+    // }
+
+    // A. Calculate line positions accurately
+    const positions = [];
+    lines.forEach(line => {
+    
+      positions.push(line.offsetTop);
+        
+    });
+
+    // ... (the rest of your setupBlock function remains the same) ...
+    blockLinePositions.set(block, positions);
+    const scrollFactor = 120;
+    heroContainer.style.height = `${lines.length * scrollFactor}vh`;
+    updateAnimationForBlock(block);
+  }
+
+
+  // --- The main animation function that now processes a SINGLE block ---
+  function updateAnimationForBlock(block) {
+    // 2. Find elements *inside* the current block
+    const heroContainer = block.querySelector('.video-container');
+    const heroContentWrapper = block.querySelector('.video-content-wrapper');
+    const rightText = block.querySelector('.right-text');
+    const lines = block.querySelectorAll('.lines');
+    const leftText = block.querySelector('.fixed-left-text');
+    const textBox = block.querySelectorAll('.text-section-container');
+    const linePositions = blockLinePositions.get(block);
+
+    // If any necessary element is missing or positions haven't been calculated, skip
+    if (!heroContainer || !heroContentWrapper || !leftText || !lines.length || !linePositions) {
+      return;
+    }
+
+    const heroRect = heroContainer.getBoundingClientRect();
+
+    // --- CALCULATION 1: Shrink/Expand Effect ---
+    const entryProgress = Math.max(0, Math.min(1, 1 - (heroRect.top / window.innerHeight)));
+    const shrinkProgress = 1 - entryProgress;
+    const margin = shrinkProgress * 20; // Example: margin goes from 20px to 0
+    heroContentWrapper.style.width = `calc(100% - ${margin * 6}px)`;
+    heroContentWrapper.style.height = `calc(100% - ${margin * 6}px)`;
+
+    // --- CALCULATION 2: Internal Scroll Progress ---
+    const scrollAmount = heroRect.top * -1;
+    const totalScrollHeight = heroContainer.scrollHeight - window.innerHeight;
+    const internalProgress = Math.max(0, Math.min(1, scrollAmount / totalScrollHeight));
+
+    // --- DYNAMIC LINE ANIMATION ---
+    const stepSize = 1 / lines.length;
+    let activeIndex = Math.floor(internalProgress / stepSize);
+
+    // Clamp so the last line stays visible at the end
+    if (activeIndex >= lines.length) {
+      activeIndex = lines.length - 1;
+    }
+    // Intersection observer for initial visibility (This part is fine as is)
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        } else {
+          entry.target.classList.remove('visible'); // Optional: remove if you want it to fade out when leaving view
+        }
+      });
+    }, { threshold: 0.3 });
+
+    textBox.forEach(block => observer.observe(block));
+    // --- CHANGE: Apply the transform using the correct, pre-calculated position ---
+    // This is the line that was failing. It now works because `linePositions` is reliable.
+    const newPosition = -linePositions[activeIndex];
+    rightText.style.transform = `translateY(${newPosition}px)`;
+
+    // Update classes for each line based on the active index
+    lines.forEach((line, index) => {
+      line.classList.remove('lines-hidden', 'greyed', 'highlight');
+      if (internalProgress === 0 && index === 0) {
+        line.classList.add('greyed'); // First line greyed initially
+      } else if (index < activeIndex) {
+        line.classList.add('lines-hidden'); // Past lines hidden
+      } else if (index === activeIndex) {
+        line.classList.add('highlight'); // Current line highlighted
+      } else if (index === activeIndex + 1) {
+        line.classList.add('greyed'); // Only next line greyed
+      } else {
+        line.classList.add('lines-hidden'); // All other future lines hidden
+      }
+    });
+
+    // LEFT TEXT BEHAVIOR
+    leftText.classList.remove('lines-hidden', 'greyed', 'highlight');
+    if (internalProgress === 0) {
+      leftText.classList.add('greyed'); // Start state = greyed
+    } else {
+      leftText.classList.add('highlight'); // Highlight once scrolled
+    }
+  }
+
+
+  // --- INITIAL SETUP ---
+  // --- CHANGE: Wait for the entire page to load (including fonts) ---
+  window.addEventListener('load', () => {
+    storyBlocks.forEach(setupBlock);
+  });
+
+
+  // --- CHANGE: Recalculate positions if the window is resized ---
+  // This is important for responsive designs.
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      storyBlocks.forEach(setupBlock);
+    }, 250); // Debounce to avoid running too often
+  });
+
+
+  // --- OPTIMIZED SCROLL HANDLER ---
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        // On scroll, update animations for ALL blocks
+        storyBlocks.forEach(updateAnimationForBlock);
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+
+});
